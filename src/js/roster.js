@@ -1,0 +1,196 @@
+// Names, colours and frame data for every fighter.
+// To rename someone, change `name` (big title) and `short` (health bar). Nothing else depends on them.
+//
+// Frame data is in 60ths of a second, distances in millimetres, health is 1800 by default.
+//   names and about: what the menus call a move, and one line on what it does
+//   su startup, ac active, rc recovery, dmg damage, hs hitstun, bs blockstun, kb pushback
+//   y0..y1 height of the hit (a crouching fighter is 1150 tall, a standing one 1750)
+//   lvl: h high, m mid (beats crouch-block), l low (beats stand-block), t throw, p none
+//   tie: a clean hit starts a throw scene (3: tied up with a rope), bounce: a ball that comes up again
+//   rage: turns Damir into Dado, armor: hits it shrugs off, invul: frames nothing can touch it
+//   adv forward speed during startup+active, multi/gap repeated hits, launch upward speed
+
+export const NORMALS = {
+  p1:  { su: 8,  ac: 3,  rc: 10, dmg: 50,  hs: 17, bs: 12, kb: 26, rng: 900,  y0: 1250, y1: 1600, lvl: 'h', adv: 8,  next: { P: 'p2' }, cancel: 1, anim: 'jab', w: 0 },
+  p2:  { su: 7,  ac: 3,  rc: 13, dmg: 55,  hs: 19, bs: 14, kb: 26, rng: 930,  y0: 1250, y1: 1600, lvl: 'h', adv: 14, next: { P: 'p3', K: 'pk' }, cancel: 1, anim: 'cross', w: 0 },
+  p3:  { su: 13, ac: 3,  rc: 24, dmg: 95,  hs: 24, bs: 13, kb: 62, rng: 980,  y0: 800,  y1: 1500, lvl: 'm', adv: 20, cancel: 1, anim: 'hook', w: 1 },
+  pk:  { su: 15, ac: 4,  rc: 24, dmg: 85,  hs: 22, bs: 12, kb: 40, rng: 1050, y0: 0,    y1: 420,  lvl: 'l', adv: 8,  kd: 1, anim: 'sweep', w: 1 },
+  k:   { su: 14, ac: 4,  rc: 17, dmg: 115, hs: 23, bs: 15, kb: 60, rng: 1120, y0: 750,  y1: 1450, lvl: 'm', adv: 14, cancel: 1, anim: 'kick', w: 1 },
+  fk:  { su: 17, ac: 4,  rc: 25, dmg: 105, hs: 40, bs: 15, kb: 18, rng: 1000, y0: 600,  y1: 1700, lvl: 'm', adv: 18, launch: 128, anim: 'launcher', w: 2 },
+  dp:  { su: 10, ac: 3,  rc: 13, dmg: 45,  hs: 16, bs: 12, kb: 22, rng: 900,  y0: 0,    y1: 600,  lvl: 'l', adv: 0,  cancel: 1, crouch: 1, anim: 'lowpoke', w: 0 },
+  dk:  { su: 19, ac: 4,  rc: 27, dmg: 100, hs: 26, bs: 13, kb: 40, rng: 1180, y0: 0,    y1: 400,  lvl: 'l', adv: 6,  kd: 1, crouch: 1, anim: 'sweep', w: 1 },
+  ap:  { su: 6,  ac: 14, rc: 10, dmg: 80,  hs: 22, bs: 15, kb: 34, rng: 820,  y0: -250, y1: 900,  lvl: 'a', adv: 0,  air: 1, anim: 'airpunch', w: 1 },
+  ak:  { su: 8,  ac: 12, rc: 10, dmg: 105, hs: 24, bs: 16, kb: 48, rng: 950,  y0: -300, y1: 800,  lvl: 'a', adv: 0,  air: 1, anim: 'airkick', w: 1 },
+  g:   { su: 10, ac: 2,  rc: 25, dmg: 165, hs: 0,  bs: 0,  kb: 0,  rng: 930,  y0: 1200, y1: 1700, lvl: 't', adv: 12, tech: 1, anim: 'grab', w: 1 },
+};
+
+const F = (o) => o;
+
+export const ROSTER = [
+  F({
+    id: 'shades', name: 'Nidjo', short: 'NIDJO',
+    tag: 'Grindcore singer. Very relaxed.',
+    quote: 'Puff, puff, pass out.',
+    hello: ['Volume at eleven?', 'This one is called Bench of Doom.'],
+    color: '#4aa3ff', stats: { Speed: 3, Power: 3, Reach: 5, Tricks: 4 },
+    hp: 1830, walkF: 27, walkB: 22, dashV: 78, dmgPct: 99,
+    names: { s: 'Puff puff pass', fs: 'Grindcore growl', m: 'BLEEEGH' },
+    about: { s: 'Blows a slow cloud. Whoever stands in it goes dizzy.', fs: 'Three growls that push everyone back.', m: 'A wall of noise across the whole park.' },
+    s:  { su: 20, ac: 1, rc: 29, dmg: 70, hs: 21, bs: 16, kb: 26, lvl: 'm', proj: 'smoke', dizzy: 40, anim: 'puffpass', w: 1, sp: 1 },
+    fs: { su: 15, ac: 19, rc: 24, dmg: 46, hs: 20, bs: 14, kb: 34, rng: 1450, y0: 700, y1: 1650, lvl: 'm', adv: 6, multi: 3, gap: 7, kdLast: 1, anim: 'growl', w: 1, sp: 1 },
+    m:  { su: 8, ac: 41, rc: 34, dmg: 98, hs: 26, bs: 20, kb: 26, rng: 9500, y0: 700, y1: 1500, lvl: 'm', adv: 0, multi: 5, gap: 9, kdLast: 1, anim: 'megaGrind', w: 2, sp: 1, mega: 1, fx: 'beam' },
+  }),
+  F({
+    id: 'maestro', name: 'Vujca', short: 'VUJCA',
+    tag: 'The sea is two hours away. The waves come anyway.',
+    quote: 'You did not lose. You wiped out.',
+    hello: ['Surf is up. In the middle of Samobor.', 'Sorry, I had to wax the board.'],
+    color: '#ff4f5e', stats: { Speed: 2, Power: 4, Reach: 4, Tricks: 4 },
+    hp: 1890, walkF: 25, walkB: 20, dashV: 74, dmgPct: 98,
+    names: { s: 'Boomerang board', fs: 'Three-sixty', m: 'Monster wave' },
+    about: { s: 'The surfboard flies out, and comes back for a second hit.', fs: 'Three full turns on the board, no water needed.', m: 'Calls the sea, and the sea comes. Very high, very wet.' },
+    s:  { su: 17, ac: 1, rc: 25, dmg: 60, hs: 20, bs: 15, kb: 28, lvl: 'm', proj: 'board', anim: 'throwboard', w: 1, sp: 1 },
+    fs: { su: 14, ac: 25, rc: 20, dmg: 52, hs: 20, bs: 15, kb: 24, rng: 950, y0: 900, y1: 1650, lvl: 'm', adv: 38, multi: 3, gap: 9, kdLast: 1, anim: 'threesixty', w: 1, sp: 1 },
+    m:  { su: 10, ac: 1, rc: 44, dmg: 82, hs: 24, bs: 18, kb: 30, lvl: 'm', proj: 'wave', anim: 'bigwave', w: 2, sp: 1, mega: 1 },
+  }),
+  F({
+    id: 'puffer', name: 'Dino', short: 'DINO',
+    tag: 'One jacket, one bottle of Jameson, zero regrets.',
+    quote: 'One hand for you, one hand for the bottle.',
+    hello: ['To your health. Not yours. Mine.', 'I brought a friend. Triple distilled.'],
+    color: '#c2413a', stats: { Speed: 3, Power: 4, Reach: 3, Tricks: 4 },
+    hp: 1830, walkF: 27, walkB: 21, dashV: 78, dmgPct: 97,
+    names: { s: 'Jameson breath', fs: 'Puff bounce', m: 'Bottoms up' },
+    about: { s: 'One sip, one breath. Everyone in front goes dizzy.', fs: 'The jacket fills up and takes the first hit for you.', m: 'The whole bottle goes down, and Dino rolls off like a ball.' },
+    s:  { su: 18, ac: 3, rc: 25, dmg: 45, hs: 26, bs: 16, kb: 14, rng: 1650, y0: 850, y1: 1700, lvl: 'm', adv: 0, dizzy: 48, anim: 'jameson', w: 1, sp: 1 },
+    fs: { su: 19, ac: 7, rc: 30, dmg: 128, hs: 28, bs: 12, kb: 66, rng: 850, y0: 500, y1: 1600, lvl: 'm', adv: 62, armor: 1, kd: 1, anim: 'puff', w: 2, sp: 1, inflate: 1 },
+    m:  { su: 8, ac: 46, rc: 32, dmg: 98, hs: 26, bs: 18, kb: 60, rng: 1050, y0: 0, y1: 1700, lvl: 'm', adv: 95, multi: 5, gap: 9, kdLast: 1, armor: 9, anim: 'megaPuffer', w: 2, sp: 1, mega: 1, inflate: 2 },
+  }),
+  F({
+    id: 'zip', name: 'Fabo', short: 'FABO',
+    tag: 'Runs like nobody is watching.',
+    quote: 'Excuse me. The belly and I need a moment.',
+    hello: ['Belly first, questions later.', 'Watch the fingers. No, watch the belly.'],
+    color: '#ff9a2e', stats: { Speed: 5, Power: 2, Reach: 3, Tricks: 3 },
+    hp: 1810, walkF: 32, walkB: 26, dashV: 92, dmgPct: 105,
+    names: { s: 'Dum dum vodka', fs: 'Tippy-toe sprint', m: 'Vodka express' },
+    about: { s: 'A swig, then the belly speaks. Twice.', fs: 'Limp wrists, high heels, three slaps.', m: 'Eight slaps at full speed, and the belly at the end.' },
+    s:  { su: 17, ac: 14, rc: 33, dmg: 84, hs: 24, bs: 11, kb: 18, rng: 840, y0: 500, y1: 1700, lvl: 'm', adv: 40, multi: 2, gap: 9, kdLast: 1, anim: 'dumdum', w: 2, sp: 1 },
+    fs: { su: 14, ac: 21, rc: 22, dmg: 46, hs: 19, bs: 12, kb: 20, rng: 860, y0: 850, y1: 1600, lvl: 'm', adv: 56, multi: 3, gap: 7, kdLast: 1, anim: 'tiptoe', w: 0, sp: 1 },
+    m:  { su: 7, ac: 57, rc: 30, dmg: 84, hs: 22, bs: 16, kb: 14, rng: 1000, y0: 300, y1: 1700, lvl: 'm', adv: 110, multi: 8, gap: 7, kdLast: 1, anim: 'megaZip', w: 1, sp: 1, mega: 1, fx: 'speed' },
+  }),
+  F({
+    id: 'baron', name: 'Damir', short: 'DAMIR',
+    tag: 'Not impressed. Hide the Schnaps.',
+    quote: 'I am still not impressed.',
+    hello: ['I have seen better.', 'Is this it?'],
+    color: '#8fb36b', stats: { Speed: 2, Power: 5, Reach: 2, Tricks: 4 },
+    hp: 1890, walkF: 24, walkB: 19, dashV: 72, dmgPct: 98,
+    names: { s: 'Not impressed', fs: 'Take a seat', m: 'Schnaps! Dado!' },
+    about: { s: 'Arms crossed. Hit them now and you get dizzy yourself.', fs: 'Puts the other one firmly on a park bench. Cannot be blocked.', m: 'One bottle of Schnaps and Damir is Dado for nine seconds.' },
+    s:  { su: 3, ac: 24, rc: 17, dmg: 60, hs: 0, bs: 0, kb: 20, lvl: 'p', parry: 1, dizzy: 52, anim: 'stare', w: 1, sp: 1 },
+    fs: { su: 19, ac: 4, rc: 34, dmg: 215, hs: 0, bs: 0, kb: 0, rng: 960, y0: 1200, y1: 1700, lvl: 't', adv: 30, bench: 1, anim: 'grab', w: 2, sp: 1 },
+    m:  { su: 30, ac: 1, rc: 12, dmg: 0, hs: 0, bs: 0, kb: 0, lvl: 'p', invul: 43, rage: 1, anim: 'schnaps', w: 2, sp: 1, mega: 1 },
+  }),
+  F({
+    id: 'kremsnita', name: 'Mimi', short: 'MIMI',
+    tag: 'Half man, half iron.',
+    quote: 'Knot bad. Get it? Knot?',
+    hello: ['Compiling your defeat.', 'Wind from the west, trouble from me.'],
+    color: '#ffb03a', stats: { Speed: 3, Power: 4, Reach: 4, Tricks: 4 },
+    hp: 1980, walkF: 28, walkB: 22, dashV: 80, dmgPct: 114,
+    names: { s: 'Paper boats', fs: 'Free climb', m: 'Captain\'s knot' },
+    about: { s: 'Folds a paper boat and sends it off at full speed.', fs: 'Climbs up the opponent like a rock face, then flips off.', m: 'Cap on, rope out. The opponent is hauled in and tied to a bollard.' },
+    s:  { su: 18, ac: 1, rc: 27, dmg: 88, hs: 23, bs: 17, kb: 32, lvl: 'm', proj: 'boat', anim: 'boats', w: 1, sp: 1 },
+    fs: { su: 19, ac: 5, rc: 24, dmg: 122, hs: 34, bs: 13, kb: 24, rng: 1000, y0: 500, y1: 2100, lvl: 'm', adv: 36, launch: 96, anim: 'climb', w: 2, sp: 1 },
+    m:  { su: 18, ac: 6, rc: 36, dmg: 385, hs: 50, bs: 26, kb: 50, rng: 3000, y0: 300, y1: 1700, lvl: 'm', adv: 0, tie: 3, anim: 'lasso', w: 2, sp: 1, mega: 1 },
+  }),
+  F({
+    id: 'heki', name: 'Heki', short: 'HEKI',
+    tag: 'Electrical engineer. Has never met a fuse that could say no.',
+    quote: 'Have you tried turning yourself off and on again?',
+    hello: ['Is this park grounded?', 'Relax. It is only 400 volts.'],
+    color: '#ffd84a', stats: { Speed: 4, Power: 3, Reach: 5, Tricks: 3 },
+    hp: 1820, walkF: 29, walkB: 23, dashV: 82, dmgPct: 98,
+    names: { s: 'Live wire', fs: 'Three-phase', m: 'High voltage' },
+    about: { s: 'A cable that cracks like a whip, with a spark at the end.', fs: 'L1, L2, L3. Three spins, three shocks.', m: 'Pulls the big switch, and lightning crosses the whole place.' },
+    s:  { su: 15, ac: 4, rc: 21, dmg: 100, hs: 23, bs: 17, kb: 44, rng: 1720, y0: 800, y1: 1650, lvl: 'm', adv: 4, anim: 'livewire', w: 1, sp: 1 },
+    fs: { su: 13, ac: 25, rc: 18, dmg: 58, hs: 20, bs: 15, kb: 20, rng: 980, y0: 800, y1: 1650, lvl: 'm', adv: 40, multi: 3, gap: 9, kdLast: 1, anim: 'threephase', w: 1, sp: 1 },
+    m:  { su: 12, ac: 41, rc: 34, dmg: 100, hs: 26, bs: 20, kb: 26, rng: 9500, y0: 700, y1: 1500, lvl: 'm', adv: 0, multi: 5, gap: 9, kdLast: 1, anim: 'highvoltage', w: 2, sp: 1, mega: 1 },
+  }),
+  F({
+    id: 'hrc', name: 'Hrc', short: 'HRC',
+    tag: 'Friendly giant. Never misses lunch.',
+    quote: 'Wake me when somebody serious arrives.',
+    hello: ['Five more minutes.', 'Can we do this lying down?'],
+    color: '#7fa0d0', stats: { Speed: 2, Power: 5, Reach: 3, Tricks: 3 },
+    hp: 1860, walkF: 24, walkB: 19, dashV: 72, dmgPct: 97,
+    names: { s: 'Krafna bowling', fs: 'Lunch rush', m: 'Sunday siesta' },
+    about: { s: 'A rolling doughnut that takes the legs away.', fs: 'Nobody stands between Hrc and lunch. Shrugs off one hit.', m: 'Up like a feather, down like a wardrobe.' },
+    s:  { su: 19, ac: 1, rc: 28, dmg: 84, hs: 23, bs: 16, kb: 34, lvl: 'l', proj: 'krafna', kd: 1, anim: 'bowl', w: 1, sp: 1 },
+    fs: { su: 18, ac: 13, rc: 32, dmg: 116, hs: 28, bs: 12, kb: 66, rng: 860, y0: 400, y1: 1600, lvl: 'm', adv: 62, kd: 1, armor: 1, anim: 'rush', w: 2, sp: 1 },
+    m:  { su: 30, ac: 4, rc: 38, dmg: 345, hs: 50, bs: 24, kb: 40, rng: 2500, y0: 0, y1: 700, lvl: 'm', adv: 20, launch: 122, armor: 2, anim: 'siesta', w: 2, sp: 1, mega: 1 },
+  }),
+  F({
+    id: 'kud', name: 'Kud', short: 'KUD',
+    tag: 'Streetball legend. Only passes at your head.',
+    quote: 'Nothing but net. And a bit of nose.',
+    hello: ['Check up. Your ball.', 'First to one. I am the one.'],
+    color: '#6cc7b8', stats: { Speed: 5, Power: 3, Reach: 3, Tricks: 4 },
+    hp: 1850, walkF: 31, walkB: 25, dashV: 88, dmgPct: 100,
+    names: { s: 'Bounce pass', fs: 'Ankle breaker', m: 'Slam dunk' },
+    about: { s: 'The ball bounces once, then finds a belly.', fs: 'A low dribble, left, right, and the ankles are gone.', m: 'The hoop comes down, the ball goes in, and so does your head.' },
+    s:  { su: 18, ac: 1, rc: 27, dmg: 84, hs: 23, bs: 16, kb: 34, lvl: 'm', proj: 'ball', anim: 'bpass', w: 1, sp: 1 },
+    fs: { su: 13, ac: 13, rc: 27, dmg: 102, hs: 26, bs: 11, kb: 34, rng: 880, y0: 0, y1: 420, lvl: 'l', adv: 62, kd: 1, anim: 'crossover', w: 1, sp: 1 },
+    m:  { su: 30, ac: 5, rc: 36, dmg: 335, hs: 50, bs: 24, kb: 44, rng: 1000, y0: 900, y1: 2300, lvl: 'm', adv: 66, launch: 118, armor: 2, anim: 'dunk', w: 2, sp: 1, mega: 1 },
+  }),
+  F({
+    id: 'zula', name: 'Zula', short: 'ZULA',
+    tag: 'Magician on a coffee break. Pick a card.',
+    quote: 'And for my next trick, your pride disappears.',
+    hello: ['Pick a card. Any bruise.', 'Nothing up my sleeve. Almost.'],
+    color: '#c08be8', stats: { Speed: 4, Power: 3, Reach: 4, Tricks: 5 },
+    hp: 1780, walkF: 26, walkB: 21, dashV: 76, dmgPct: 96,
+    names: { s: 'Pick a card', fs: 'Now you see me', m: 'Too many rabbits' },
+    about: { s: 'Three cards. All of them are the wrong one.', fs: 'Gone in a puff, back with an uppercut.', m: 'Seven rabbits out of one hat. They are in a hurry.' },
+    s:  { su: 17, ac: 1, rc: 28, dmg: 32, hs: 18, bs: 13, kb: 18, lvl: 'm', proj: 'cards', anim: 'cards', w: 0, sp: 1 },
+    fs: { su: 18, ac: 4, rc: 27, dmg: 88, hs: 34, bs: 12, kb: 24, rng: 930, y0: 500, y1: 1900, lvl: 'm', adv: 48, invul: 16, launch: 96, anim: 'vanish', w: 2, sp: 1 },
+    m:  { su: 14, ac: 1, rc: 42, dmg: 56, hs: 24, bs: 18, kb: 26, lvl: 'm', proj: 'rabbits', anim: 'hat', w: 1, sp: 1, mega: 1 },
+  }),
+];
+
+/** What a bottle of Schnaps does to Damir. Lasts RAGE frames; he never blocks worse, he only hits harder, walks faster and shrugs off one hit when he swings big. */
+export const RAGE = 60 * 9;
+export const DADO = {
+  ...ROSTER[4], name: 'Dado', short: 'DADO', walkF: 30, walkB: 22, dashV: 86, dmgPct: 122, names: { s: 'Dado roar', fs: 'Freight train', m: '' }, dado: 1,
+  k:  { ...NORMALS.k, su: 15, armor: 1 }, fk: { ...NORMALS.fk, armor: 1 }, p3: { ...NORMALS.p3, armor: 1 },
+  s:  { su: 18, ac: 6, rc: 30, dmg: 95, hs: 26, bs: 18, kb: 90, rng: 1750, y0: 0, y1: 1700, lvl: 'm', adv: 0, kd: 1, armor: 1, anim: 'roar', w: 2, sp: 1 },
+  fs: { su: 17, ac: 16, rc: 32, dmg: 135, hs: 28, bs: 13, kb: 70, rng: 880, y0: 300, y1: 1600, lvl: 'm', adv: 82, kd: 1, armor: 2, anim: 'train', w: 2, sp: 1 },
+};
+/** the fighters in the order of ROSTER, then Dado */
+export const FORMS = [...ROSTER, DADO];
+
+// Projectiles. g gravity per frame, acc change in speed per frame, hits before it is used up, r half-width.
+export const PROJ = {
+  smoke:   { x: 520, y: 1250, vx: 46, vy: 0,   g: 0, acc: 0,  r: 260, h: 260, life: 150, hits: 1, gap: 0 },
+  board:   { x: 550, y: 1200, vx: 104, vy: 0,  g: 0, acc: -2, r: 170, h: 150, life: 112, hits: 2, gap: 22 },
+  wave:    { x: 700, y: 1000, vx: 62, vy: 0,   g: 0, acc: 0,  r: 420, h: 700, life: 150, hits: 6, gap: 8, kdLast: 1, mega: 1 },
+  boat:    { x: 480, y: 900,  vx: 76, vy: 0,   g: 0, acc: 0,  r: 170, h: 200, life: 120, hits: 1, gap: 0 },
+  krafna:  { x: 520, y: 220,  vx: 68, vy: 0,   g: 0, acc: 0,  r: 190, h: 200, life: 130, hits: 1, gap: 0 },
+  ball:    { x: 560, y: 1050, vx: 90, vy: -44, g: 4, acc: 0,  r: 170, h: 260, life: 130, hits: 1, gap: 0, bounce: 62 },
+  cards:   { x: 560, y: 1230, vx: 90, vy: 0,   g: 0, acc: 0,  r: 220, h: 180, life: 120, hits: 3, gap: 5 },
+  rabbits: { x: -1700, y: 500, vx: 84, vy: 0,  g: 0, acc: 0,  r: 800, h: 800, life: 150, hits: 7, gap: 8, kdLast: 1, mega: 1 },
+};
+export const PROJ_ID = Object.keys(PROJ);
+
+// Every form's moves in one flat list, so the simulation can store a move as a number.
+export const MOVE_KEYS = [...Object.keys(NORMALS), 's', 'fs', 'm'];
+export const MOVE_ID = Object.fromEntries(MOVE_KEYS.map((k, i) => [k, i]));
+const table = FORMS.map((c) => MOVE_KEYS.map((k) => c[k] || NORMALS[k]));
+export const moveOf = (ch, id) => table[ch][id];
+
+/** what some of them say when they meet: 'first>second' */
+export const RIVALS = {
+  'puffer>baron': 'Jameson or Schnaps?', 'baron>puffer': 'Schnaps. Always Schnaps.', 'zip>puffer': 'I drink vodka. We are not the same.', 'puffer>zip': 'Your bottle has no harp on it.', 'kud>kremsnita': 'Nets, ropes, what is the difference?', 'kremsnita>kud': 'Mine come with a boat.', 'heki>zip': 'That zip conducts, you know.', 'zip>heki': 'The belly is insulated.',
+  'maestro>shades': 'You scare the dolphins, man.', 'shades>maestro': 'BLEEEGH. That was for the dolphins.', 'hrc>zula': 'Can you make Monday disappear?', 'zula>hrc': 'I can make you disappear.', 'heki>maestro': 'Water and electricity. Bad idea.', 'maestro>heki': 'Best idea all day.', 'maestro>kremsnita': 'You need a boat for that?', 'kremsnita>maestro': 'You need a wave for that?', 'kud>hrc': 'You are in the paint, sleepy.', 'hrc>kud': 'I play from the bed.', 'baron>zula': 'Not impressed. Where is my watch?', 'zula>baron': 'Which watch?',
+};

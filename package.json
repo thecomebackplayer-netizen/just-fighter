@@ -1,0 +1,24 @@
+{
+  "name": "just-fighter",
+  "version": "1.0.0",
+  "description": "A funny 3D anime fighting game for phones, set in Samobor",
+  "scripts": {
+    "start": "node tools/start.mjs",
+    "test": "node --test test/net.test.mjs test/lessons.test.mjs",
+    "web": "node tools/web.mjs"
+  },
+  "dependencies": {
+    "peer": "^1.0.2",
+    "peerjs": "^1.5.5",
+    "playwright-core": "^1.66.1",
+    "three": "^0.187.0",
+    "ws": "^8.23.4"
+  },
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@fontsource/baloo-2": "^5.3.1",
+    "@fontsource/bangers": "^5.3.1",
+    "esbuild": "^0.28.2"
+  }
+}

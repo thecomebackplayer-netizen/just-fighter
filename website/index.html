@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Just Fighter"><meta property="og:description" content="Come fight me in the park!">
+<link rel="icon" href="icon.svg">
+<title>Just Fighter</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d1440">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="game">
+  <canvas id="view" aria-label="The fight"></canvas>
+  <div id="white"></div>
+
+  <section id="load" class="screen on"><h1>Just Fighter</h1><div class="bar"><i></i></div><p>Sweeping the leaves…</p></section>
+
+  <section id="home" class="screen">
+    <div class="title"><h1>Just Fighter</h1><p>Ten friends. Three places. Zero dignity.</p></div>
+    <nav><button id="b-online" class="big hot">Play a friend</button><button id="b-tour" class="big">Samobor tour</button><div class="row two"><button id="b-quick" class="big">Quick fight</button><button id="b-show" class="big">Fighters</button></div><button id="b-local" class="big" hidden>Two on one keyboard</button><div class="row"><button id="b-how">How to play</button><button id="b-sound" aria-pressed="true">Sound on</button></div></nav>
+  </section>
+
+  <section id="online" class="screen panel">
+    <button class="back" aria-label="Back">‹</button><h2>Play a friend</h2>
+    <div class="cols">
+      <div><label for="nick">Your name</label><input id="nick" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Name">
+        <button id="b-host" class="big hot">Invite a friend</button></div>
+      <div><label for="code">Got a code?</label><div class="join"><input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE"><button id="b-join" class="hot">Join</button></div>
+        <div id="waiting"></div><div id="rivals" aria-label="Score book" hidden></div></div>
+    </div><p id="net" role="status"></p>
+  </section>
+
+  <section id="invite" class="screen panel">
+    <button class="back" aria-label="Back">‹</button><h2>Waiting for your friend</h2><p id="codebig" aria-label="Game code"></p><p id="invhelp"></p><button id="b-share" class="big hot">Copy the invite</button>
+  </section>
+
+  <section id="select" class="screen">
+    <button class="back" aria-label="Back">‹</button>
+    <div class="who left"><small id="n0"></small><h2 id="t0"></h2><p id="d0"></p><ul id="m0"></ul></div>
+    <div class="who right"><small id="n1"></small><h2 id="t1"></h2><p id="d1"></p></div>
+    <div id="maps" role="group" aria-label="Place"><button data-map="park">Park</button><button data-map="vanda">Vanda</button><button data-map="trg">Trg</button></div>
+    <div class="pickrow"><div class="lside"><div id="extras"><button id="b-see">See the moves</button><button id="b-snack" aria-pressed="true">Snacks on</button></div><div id="faces"></div></div><div class="go"><div id="levels" role="group" aria-label="Opponent"></div><button id="b-ready" class="big hot">Fight!</button></div></div>
+  </section>
+
+  <section id="show" class="screen">
+    <button class="back" aria-label="Back">‹</button>
+    <div class="card"><h2 id="s-name"></h2><p id="s-tag"></p><dl id="s-stats"></dl><p id="s-rec"></p></div>
+    <button id="b-gang">Group photo</button>
+    <div id="s-moves" role="group" aria-label="Special moves"></div>
+    <div class="strip"><div id="s-faces" role="group" aria-label="Fighters"></div><button id="b-pick" class="big hot">Play</button></div>
+    <div id="s-cap" aria-live="polite"><b></b><span></span></div>
+  </section>
+
+  <section id="how" class="screen panel">
+    <button class="back" aria-label="Back">‹</button><h2>How to play</h2>
+    <div class="how">
+      <div><h3>Move</h3><p><b>Left thumb</b> anywhere on the left half. Flick twice to dash. Up jumps, down ducks.</p><h3>Block</h3><p>Hold <b>away</b> from your friend. Duck and hold away for low attacks. Nothing blocks a grab.</p></div>
+      <div><h3>Buttons</h3><p><b class="k p">Tap</b> quick. Press it three times for a combo.</p><p><b class="k k2">Kick</b> strong. Hold towards them to launch them up, or down to sweep.</p><p><b class="k g">Grab</b> beats blocking. Press Grab when grabbed to escape.</p></div>
+      <div><h3>Show off</h3><p><b class="k s">Trick</b> your special. Hold towards them for the second one.</p><p><b class="k m">Mega</b> appears when your yellow bar is full.</p><p>Repeat one trick and the park gets bored: it does less each time.</p></div>
+    </div><p class="keys">Keyboard: WASD to move, J tap, K kick, L grab, I trick, O mega.</p>
+  </section>
+
+  <section id="hud" class="screen">
+    <div class="side l"><div class="nm"><b></b><span></span></div><div class="hp"><u></u><i></i></div><div class="mt"><i></i></div><div class="combo"></div></div>
+    <div class="mid"><b id="clock">60</b><button id="b-pause" aria-label="Pause">II</button></div>
+    <div class="side r"><div class="nm"><b></b><span></span></div><div class="hp"><u></u><i></i></div><div class="mt"><i></i></div><div class="combo"></div></div>
+    <div id="lesson" hidden><small></small><p></p><button id="b-skip">Skip</button></div><div id="cut" aria-hidden="true"><div><canvas></canvas><canvas></canvas><b></b></div></div><div id="say" aria-live="polite"></div><div id="bubble"></div><div id="lag" role="status"></div>
+    <div id="stick"><i></i></div>
+    <div id="acts"><button class="act p" data-b="P">Tap</button><button class="act k2" data-b="K">Kick</button><button class="act g" data-b="G">Grab</button><button class="act s" data-b="S">Trick</button><button class="act m" data-b="M" hidden>Mega</button></div>
+  </section>
+
+  <section id="over" class="screen"><div class="res"><h2></h2><p></p><q></q><div class="row"><button id="b-again" class="big hot">Rematch</button><button id="b-change" class="big">Change fighter</button><button id="b-poster" class="big">Poster</button><button id="b-leave" class="big">Leave</button></div></div></section>
+  <section id="replay" class="screen" aria-label="Replay, tap to skip"><b>Replay</b><span></span><small>Tap to skip</small></section>
+  <section id="poster" class="screen panel"><button class="back" aria-label="Back">‹</button><img alt="Poster of the winner"><div class="stack"><h2>For the group chat</h2><p>Send it, save it, or hold a finger on the picture.</p><button id="b-send" class="big hot">Send</button><button id="b-save" class="big">Save picture</button></div></section>
+  <section id="pause" class="screen panel"><h2>Paused</h2><div class="stack"><button id="b-resume" class="big hot">Keep fighting</button><button id="b-moves" class="big">How to play</button><button id="b-quit" class="big">Leave the fight</button></div></section>
+  <div id="talk" hidden><div class="shout" id="sh0"></div><div class="shout" id="sh1"></div><button id="b-shout" aria-label="Shout something" aria-expanded="false">…!</button><div id="shouts" hidden></div></div>
+  <div id="turn" hidden>Turn your phone sideways</div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
