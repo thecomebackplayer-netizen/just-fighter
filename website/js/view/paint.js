@@ -26,9 +26,15 @@ const SHEETS = {
     { slice: [-3.7, -9.2], at: -6.4, box: [-1.0, -.24, 1.0, .46], wide: 2560 },
     { slice: [-.3, -3.8], at: -1.95, box: [-1.06, -.26, 1.06, .46], wide: 4096 },
   ],
+  kapljica: [
+    { slice: [-22, -130], at: -34, box: [-.95, -.16, .95, .56], wide: 2048 },
+    { slice: [-10.0, -23], at: -13.5, box: [-.95, -.24, .95, .52], wide: 3072 },
+    { slice: [-3.98, -10.4], at: -6.4, box: [-1.0, -.24, 1.0, .46], wide: 2560 },
+    { slice: [-.3, -4.0], at: -1.95, box: [-1.06, -.26, 1.06, .46], wide: 4096 },
+  ],
 };
 /** the floor is painted from higher up and lies flat; it ends at `end` */
-const FLOOR = { park: { box: [-1.25, -1.1, 1.25, -.34], end: -2.9, wide: 2560 }, vanda: { box: [-1.25, -1.1, 1.25, -.27], end: -5.35, wide: 2560 }, trg: { box: [-1.25, -1.1, 1.25, -.20], end: -9.05, wide: 2560 } };
+const FLOOR = { park: { box: [-1.25, -1.1, 1.25, -.34], end: -2.9, wide: 2560 }, vanda: { box: [-1.25, -1.1, 1.25, -.27], end: -5.35, wide: 2560 }, trg: { box: [-1.25, -1.1, 1.25, -.20], end: -9.05, wide: 2560 }, kapljica: { box: [-1.25, -1.1, 1.25, -.26], end: -6.3, wide: 2560 } };
 const TILE = 512, RIM = 12;
 
 /** a soft cloud picture that can be repeated without a seam */
@@ -82,7 +88,7 @@ export class Backdrop {
   }
   plan(map) {
     const list = SHEETS[map].map((o, i) => { const d = EYE.z - o.at, [a, b, c, e] = o.box, g = new THREE.PlaneGeometry(3 * d, 2 * d); g.translate(0, EYE.y, o.at); const s = this.sheet(o, o.box, EYE, g); s.m.renderOrder = -30 + i * 2; if (!i) s.m.material.fragmentShader = s.m.material.fragmentShader.replace('if (c.a < .004) discard;', 'c.a = 1.;'); return Object.assign(s, { near: EYE.z - o.slice[0], far: EYE.z - o.slice[1], last: !i }); });
-    const f = FLOOR[map], g = new THREE.PlaneGeometry(40, 5 - f.end); g.rotateX(-Math.PI / 2); g.translate(0, 0, (5 + f.end) / 2); const s = this.sheet(f, f.box, HIGH, g); s.m.renderOrder = -30 + (SHEETS[map].length - 1) * 2 - 1; if (map !== 'park') s.m.renderOrder = -29 + (map === 'trg' ? 2 : 0); Object.assign(s, { near: 1, far: 26, floor: 1, end: f.end }); list.push(s);
+    const f = FLOOR[map], g = new THREE.PlaneGeometry(40, 5 - f.end); g.rotateX(-Math.PI / 2); g.translate(0, 0, (5 + f.end) / 2); const s = this.sheet(f, f.box, HIGH, g); s.m.renderOrder = -30 + (SHEETS[map].length - 1) * 2 - 1; if (map !== 'park') s.m.renderOrder = -29 + (map === 'vanda' ? 0 : 2); Object.assign(s, { near: 1, far: 26, floor: 1, end: f.end }); list.push(s);
     // the floor seen from above needs its own way of reading the picture
     s.m.material.fragmentShader = s.m.material.fragmentShader.replace('if (c.a < .004) discard;', 'if (c.a < .004) discard;'); for (const q of list) q.end = f.end;
     const tiles = []; for (const q of list) for (let y = 0; y < q.h; y += TILE) for (let x = 0; x < q.w; x += TILE) tiles.push([q, x, y]); return { map, list, tiles };
@@ -107,7 +113,7 @@ export class Backdrop {
     for (let i = now ? 1e4 : 3; i > 0 && J.tiles.length; i--) this.tile(J.tiles.pop(), root);
     root.visible = false; for (const o of seen) if (o !== root) o.visible = true; [A.want, A.cur, A.from, A.k] = keep; c.left = keep[5]; c.right = keep[6]; c.top = keep[7]; c.bottom = keep[8]; c.updateProjectionMatrix(); r.autoClear = keep[10]; sun.castShadow = keep[11]; r.shadowMap.autoUpdate = keep[12]; r.shadowMap.needsUpdate = true;
     if (J.tiles.length) A.mixTime(A.k < 1 ? A.from : A.cur, A.cur, A.k);
-    else { this.drop(this.set); this.set = J; this.job = null; for (const q of J.list) this.group.add(q.m); A.setTime(J.hour, true); const bar = map === 'vanda'; this.veils.forEach((m, i) => { m.position.set(0, bar ? .35 : i ? -.1 : .25, i ? -7.5 : -3.6); m.scale.y = i ? 3 : 1.5; m.renderOrder = bar ? -28 + i : i ? -27 : -25; m.visible = !(bar && i) && J.map !== 'trg' || (J.map === 'trg' && !i); m.material.uniforms.mist.value.copy(air.mist).multiplyScalar(1.45); m.material.uniforms.k.value = bar ? .16 : i ? .55 : .42; }); this.catch.material.color.copy(air.mist).multiplyScalar(.10); }
+    else { this.drop(this.set); this.set = J; this.job = null; for (const q of J.list) this.group.add(q.m); A.setTime(J.hour, true); const bar = map === 'vanda'; this.veils.forEach((m, i) => { m.position.set(0, bar ? .35 : i ? -.1 : .25, i ? -7.5 : -3.6); m.scale.y = i ? 3 : 1.5; m.renderOrder = bar ? -28 + i : i ? -27 : -25; m.visible = J.map === 'park' || !i; m.material.uniforms.mist.value.copy(air.mist).multiplyScalar(1.45); m.material.uniforms.k.value = bar ? .16 : i ? .55 : .42; }); this.catch.material.color.copy(air.mist).multiplyScalar(.10); }
     this.arena.update(0, keep[4]);
   }
   drop(j) { if (!j) return; for (const q of j.list) { this.group.remove(q.m); q.rt.dispose(); q.m.material.dispose(); q.m.geometry.dispose(); } }

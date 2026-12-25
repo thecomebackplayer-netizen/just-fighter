@@ -303,14 +303,15 @@ function act(s, i, inp, emit, fighting) {
     case ST.TECH: s[o + P.VX] = -(t < 12 ? 60 : 0) * s[o + P.FACE]; if (t >= 18) setSt(s, o, ST.IDLE); return;
     case ST.DOWN: s[o + P.VX] = s[o + P.VX] * 8 / 10 | 0; if (t >= 26 && s[o + P.HP] > 0) setSt(s, o, ST.GETUP); return;
     case ST.GETUP: s[o + P.VX] = 0; if (t >= 18) setSt(s, o, ST.IDLE); return;
-    case ST.THROWING: s[o + P.VX] = 0; if (t >= THROW_END[s[o + P.KIND]]) setSt(s, o, ST.IDLE); return;
+    case ST.THROWING: s[o + P.VX] = s[o + P.KIND] === 11 && t > THROW_HIT[11] && t < CLIMB.land ? -44 * s[o + P.FACE] : 0; // off the summit, backwards
+      if (t >= THROW_END[s[o + P.KIND]]) setSt(s, o, ST.IDLE); return;
     case ST.THROWN: return; // see step(): handled once both have moved
     default: s[o + P.VX] = 0;
   }
 }
 
-// throw choreography: 0 ordinary, 1 park bench, 2 mega bench, 3 tied up like a boat, 4 pulled in with a rubber band and over the shoulder, 5 lifted like a barbell, 6 three rounds of viljamovka, 7 made you look, 8 a ride on the bonnet
-const THROW_HIT = [34, 46, 80, 100, 58, 106, 98, 34, 84], THROW_END = [48, 60, 96, 122, 82, 142, 126, 62, 132], MOORED = 1080;
+// throw choreography: 0 ordinary, 1 park bench, 2 mega bench, 3 tied up like a boat, 4 pulled in with a rubber band and over the shoulder, 5 lifted like a barbell, 6 three rounds of viljamovka, 7 made you look, 8 a ride on the bonnet, 9 printed in plastic, 10 asleep and stuck in a bench, 11 climbed like a rock
+const THROW_HIT = [34, 46, 80, 100, 58, 106, 98, 34, 84, 112, 118, 98], THROW_END = [48, 60, 96, 122, 82, 142, 126, 62, 132, 144, 148, 132], MOORED = 1080;
 // over the shoulder: when the thrower turns round, when the feet leave the ground, how high it goes. It ends on the other side.
 const NEAR = 520, FAR = 820; export const TOSS = { 4: { turn: 28, up: 36, high: 620 } };
 // the barbell: hands under at `up`, overhead at `set`, one count every 16 frames, `last` is the slow one, and at `drop` it comes down on the other side of the mat
@@ -322,6 +323,8 @@ export function liftY(t) {
   const u = Math.min(12, t - q.drop); return (q.low + q.more) * (144 - u * u) / 144 | 0;
 }
 export const throwHit = THROW_HIT;
+// the climb: when the head is a hold and the hips come over the wall, when both feet are on the shoulders, when they are back on the ground. The holds are in view/summit.js
+export const CLIMB = { near: 52, top: 66, land: 120 };
 // the ride: how far in front of the driver the passenger lies, how high the bonnet is, and when somebody finds the brake
 export const RIDE = { front: 880, high: 330, brake: 70, room: 1500 };
 
@@ -373,10 +376,21 @@ function thrown(s, i, inp, t, emit) {
     const want = s[e + P.X] + q.front * d, off = want - s[o + P.X]; s[o + P.X] += Math.max(-130, Math.min(130, off));
     if (t < THROW_HIT[8]) s[o + P.Y] = s[o + P.Y] > q.high ? Math.max(q.high, s[o + P.Y] - 90) : Math.min(q.high, s[o + P.Y] + 110);
   }
+  if (kind > 8 && s[o + P.Y] > 0) s[o + P.Y] = Math.max(0, s[o + P.Y] - 110);
+  if (kind === 9) { // the one who prints stands beside the machine, not in it
+    const d = s[e + P.FACE], gap = Math.abs(s[o + P.X] - s[e + P.X]); if (gap < 1350) { const n = Math.min(60, 1350 - gap); if (Math.abs(s[e + P.X] - n * d) < WALL) s[e + P.X] -= n * d; else s[o + P.X] += n * d; }
+  }
+  if (kind === 10) { // the bench needs room on both sides, and the teacher stands next to it
+    const d = s[e + P.FACE], out = Math.abs(s[o + P.X]) - (WALL - 700), gap = Math.abs(s[o + P.X] - s[e + P.X]); if (out > 0) s[o + P.X] -= Math.min(60, out) * (s[o + P.X] > 0 ? 1 : -1);
+    if (gap > 1330) s[e + P.X] += Math.min(50, gap - 1330) * d; else if (gap < 1290) { const n = Math.min(40, 1290 - gap); if (Math.abs(s[e + P.X] - n * d) < WALL) s[e + P.X] -= n * d; else s[o + P.X] += n * d; }
+  }
+  if (kind === 11) { // chest to rock, and at the top both stand on the same spot
+    const d = s[e + P.FACE], want = t < 9 ? 560 : t < CLIMB.near ? 400 : 60, gap = (s[o + P.X] - s[e + P.X]) * d; s[e + P.X] += Math.max(-60, Math.min(90, gap - want)) * d;
+  }
   if (t === THROW_HIT[kind]) {
-    hurt(s, i, soft(s, o, s[o + P.TDMG]), emit, 2, kind > 5 ? 1550 : 700); if (kind === 6) s[D0 + i] = DRUNK;
+    hurt(s, i, soft(s, o, s[o + P.TDMG]), emit, 2, kind === 10 ? 800 : kind > 5 ? 1550 : 700); if (kind === 6) s[D0 + i] = DRUNK;
     s[G.STOP] = kind ? 12 : 8;
-    setSt(s, o, ST.AIRHIT); s[o + P.JUG] = 9; s[o + P.Y] = q || kind === 5 ? 40 : kind === 8 ? RIDE.high : 200; s[o + P.VY] = q || kind === 5 ? 34 : kind === 7 ? 96 : kind === 8 ? 84 : 60; s[o + P.VX] = (q || kind === 5 ? 26 : kind === 6 ? 24 : kind === 7 ? 34 : kind === 8 ? 88 : 62) * s[e + P.FACE];
+    setSt(s, o, ST.AIRHIT); s[o + P.JUG] = 9; s[o + P.Y] = q || kind === 5 ? 40 : kind === 8 ? RIDE.high : kind === 10 ? 420 : 200; s[o + P.VY] = q || kind === 5 ? 34 : kind === 7 ? 96 : kind === 8 ? 84 : kind === 9 || kind === 10 ? 92 : kind === 11 ? 52 : 60; s[o + P.VX] = (q || kind === 5 ? 26 : kind === 6 ? 24 : kind === 7 ? 34 : kind === 8 ? 88 : kind === 9 || kind === 10 ? 40 : kind === 11 ? 34 : 62) * s[e + P.FACE];
   }
 }
 
@@ -478,7 +492,7 @@ function resolve(s, inp, emit) {
     const o = pOff(i), e = pOff(1 - i);
     if (s[o + P.ST] !== ST.ATTACK) continue;
     const m = moveOf(formOf(s, i), s[o + P.MV]), t = s[o + P.T];
-    if (m.proj || m.lvl === 'p' || t < m.su || t >= m.su + m.ac) continue;
+    if (m.proj || m.lvl === 'p' || t < m.su + (m.late | 0) || t >= m.su + m.ac) continue;
     const n = m.multi || 1;
     if (s[o + P.HITS] >= n) continue;
     if (m.multi && t < m.su + s[o + P.HITS] * m.gap) continue;
@@ -513,7 +527,7 @@ function resolve(s, inp, emit) {
     const m = moveOf(formOf(s, i), MOVE_ID[d.mega ? 'm' : d.fs ? 'fs' : 's']);
     s[q + J.HITS]--; s[q + J.CD] = d.gap;
     land(s, i, m, inp, emit, true, d.kdLast && s[q + J.HITS] === 0, s[q + J.X], s[q + J.Y]);
-    if (s[q + J.HITS] <= 0) { emit && emit('splat', i, s[q + J.X], s[q + J.Y], s[q + J.K]); s[q] = 0; }
+    if (s[q] && s[q + J.HITS] <= 0) { emit && emit('splat', i, s[q + J.X], s[q + J.Y], s[q + J.K]); s[q] = 0; }
   }
 }
 
@@ -534,6 +548,12 @@ function land(s, i, m, inp, emit, isProj, last, px, py) {
         hurt(s, i, em.dmg, null, 0, 1300);
         setSt(s, o, ST.DIZZY); s[o + P.STUN] = em.dizzy; s[o + P.Y] = 0; s[o + P.VX] = 0; s[o + P.PUSH] = -dir * em.kb;
       }
+      return;
+    }
+    if (em.ward && et >= em.su && et < em.su + em.ac && m.lvl !== 't') { // no. Whatever it was, it does not happen
+      emit && emit('countered', v, isProj ? px : s[e + P.X], isProj ? py : 1500, isProj ? 1 : 0); s[G.STOP] = Math.max(s[G.STOP], 14); s[e + P.T] = em.su + em.ac + em.rc - 6; addMeter(s, v, 90);
+      if (isProj) s[jOff(i)] = 0;
+      else { hurt(s, i, em.dmg, null, 1, 1300); setSt(s, o, ST.AIRHIT); s[o + P.MV] = -1; s[o + P.ARMOR] = 0; s[o + P.JUG] = 9; if (s[o + P.Y] < 60) s[o + P.Y] = 60; s[o + P.VY] = 66; s[o + P.VX] = -dir * 74; }
       return;
     }
     if (s[e + P.ARMOR] > 0 && m.lvl !== 't') {

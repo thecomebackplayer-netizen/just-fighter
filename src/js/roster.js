@@ -6,8 +6,9 @@
 //   su startup, ac active, rc recovery, dmg damage, hs hitstun, bs blockstun, kb pushback
 //   y0..y1 height of the hit (a crouching fighter is 1150 tall, a standing one 1750)
 //   lvl: h high, m mid (beats crouch-block), l low (beats stand-block), t throw, p none
-//   bench: which throw scene a grab starts, tie: which one a clean hit starts (3 rope, 4 rubber band and over the shoulder, 5 barbell, 6 viljamovka, 7 made you look, 8 on the bonnet), bounce: a ball that comes up again
+//   bench: which throw scene a grab starts, tie: which one a clean hit starts (3 rope, 4 rubber band and over the shoulder, 5 barbell, 6 viljamovka, 7 made you look, 8 on the bonnet, 9 the printer, 10 the bench, 11 up the rock face), bounce: a ball that comes up again
 //   aim: the ball comes down where the other one stands, after this many frames (halfway it looks again), halt: a guard stops the rush, fs: a projectile of the forward special
+//   ward: while it is active every blow and every flying thing is refused, late: the frames of it that only refuse
 //   rage: turns Damir into Dado, armor: hits it shrugs off, invul: frames nothing can touch it
 //   adv forward speed during startup+active, multi/gap repeated hits, launch upward speed
 
@@ -69,13 +70,13 @@ export const ROSTER = [
   }),
   F({
     id: 'zip', name: 'Fabo', short: 'FABO',
-    tag: 'Runs like nobody is watching.',
+    tag: 'Dances like nobody is watching.',
     quote: 'Excuse me. The belly and I need a moment.',
     hello: ['Belly first, questions later.', 'Watch the fingers. No, watch the belly.'],
     color: '#ff9a2e', stats: { Speed: 5, Power: 2, Reach: 3, Tricks: 3 },
     hp: 1810, walkF: 32, walkB: 26, dashV: 92, dmgPct: 105,
-    names: { s: 'Dum dum vodka', fs: 'Tippy-toe sprint', m: 'Vodka express' },
-    about: { s: 'A swig, then the belly speaks. Twice.', fs: 'Limp wrists, high heels, three slaps.', m: 'Eight slaps at full speed, and the belly at the end.' },
+    names: { s: 'Dum dum vodka', fs: 'Faballerina', m: 'Vodka express' },
+    about: { s: 'A swig, then the belly speaks. Twice.', fs: 'Tutu, pirouette, grand jeté. Three slaps and a curtsy.', m: 'Tiny steps, floppy wrists, eight slaps, one belly. Not a drop spilled.' },
     s:  { su: 17, ac: 14, rc: 33, dmg: 84, hs: 24, bs: 11, kb: 18, rng: 840, y0: 500, y1: 1700, lvl: 'm', adv: 40, multi: 2, gap: 9, kdLast: 1, anim: 'dumdum', w: 2, sp: 1 },
     fs: { su: 14, ac: 21, rc: 22, dmg: 46, hs: 19, bs: 12, kb: 20, rng: 860, y0: 850, y1: 1600, lvl: 'm', adv: 56, multi: 3, gap: 7, kdLast: 1, anim: 'tiptoe', w: 0, sp: 1 },
     m:  { su: 7, ac: 57, rc: 30, dmg: 84, hs: 22, bs: 16, kb: 14, rng: 1000, y0: 300, y1: 1700, lvl: 'm', adv: 110, multi: 8, gap: 7, kdLast: 1, anim: 'megaZip', w: 1, sp: 1, mega: 1, fx: 'speed' },
@@ -101,23 +102,23 @@ export const ROSTER = [
     color: '#ffb03a', stats: { Speed: 3, Power: 4, Reach: 4, Tricks: 4 },
     hp: 1980, walkF: 28, walkB: 22, dashV: 80, dmgPct: 114,
     names: { s: 'Paper boats', fs: 'Free climb', m: 'Captain\'s knot' },
-    about: { s: 'Folds a paper boat and sends it off at full speed.', fs: 'Climbs up the opponent like a rock face, then flips off.', m: 'Cap on, rope out. The opponent is hauled in and tied to a bollard.' },
+    about: { s: 'Folds a paper boat and sends it off at full speed.', fs: 'Hold by hold up the opponent, flag on the summit, backflip down.', m: 'Cap on, rope out. The opponent is hauled in and tied to a bollard.' },
     s:  { su: 18, ac: 1, rc: 27, dmg: 88, hs: 23, bs: 17, kb: 32, lvl: 'm', proj: 'boat', anim: 'boats', w: 1, sp: 1 },
-    fs: { su: 19, ac: 5, rc: 24, dmg: 122, hs: 34, bs: 13, kb: 24, rng: 1000, y0: 500, y1: 2100, lvl: 'm', adv: 36, launch: 96, anim: 'climb', w: 2, sp: 1 },
+    fs: { su: 20, ac: 5, rc: 28, dmg: 143, hs: 0, bs: 13, kb: 24, rng: 960, y0: 500, y1: 2100, lvl: 'm', adv: 36, tie: 11, anim: 'climb', w: 2, sp: 1 },
     m:  { su: 18, ac: 6, rc: 36, dmg: 385, hs: 50, bs: 26, kb: 50, rng: 3000, y0: 300, y1: 1700, lvl: 'm', adv: 0, tie: 3, anim: 'lasso', w: 2, sp: 1, mega: 1 },
   }),
   F({
     id: 'heki', name: 'Heki', short: 'HEKI',
-    tag: 'Electrical engineer. Has never met a fuse that could say no.',
+    tag: 'Electrical engineer. His lectures come with a bench.',
     quote: 'Have you tried turning yourself off and on again?',
     hello: ['Is this park grounded?', 'Relax. It is only 400 volts.'],
     color: '#ffd84a', stats: { Speed: 4, Power: 3, Reach: 5, Tricks: 3 },
-    hp: 1820, walkF: 29, walkB: 23, dashV: 82, dmgPct: 98,
-    names: { s: 'Live wire', fs: 'Three-phase', m: 'High voltage' },
-    about: { s: 'A cable that cracks like a whip, with a spark at the end.', fs: 'L1, L2, L3. Three spins, three shocks.', m: 'Pulls the big switch, and lightning crosses the whole place.' },
+    hp: 1900, walkF: 29, walkB: 23, dashV: 82, dmgPct: 108,
+    names: { s: 'Live wire', fs: 'Special delivery', m: 'Ohm\'s lullaby' },
+    about: { s: 'A cable that cracks like a whip, with a spark at the end.', fs: 'A parcel, just for you. Whoever looks inside sees stars.', m: 'Ohm\'s law puts you to sleep, the bench keeps you, and then he plugs it in.' },
     s:  { su: 15, ac: 4, rc: 21, dmg: 100, hs: 23, bs: 17, kb: 44, rng: 1720, y0: 800, y1: 1650, lvl: 'm', adv: 4, anim: 'livewire', w: 1, sp: 1 },
-    fs: { su: 13, ac: 25, rc: 18, dmg: 58, hs: 20, bs: 15, kb: 20, rng: 980, y0: 800, y1: 1650, lvl: 'm', adv: 40, multi: 3, gap: 9, kdLast: 1, anim: 'threephase', w: 1, sp: 1 },
-    m:  { su: 12, ac: 41, rc: 34, dmg: 100, hs: 26, bs: 20, kb: 26, rng: 9500, y0: 700, y1: 1500, lvl: 'm', adv: 0, multi: 5, gap: 9, kdLast: 1, anim: 'highvoltage', w: 2, sp: 1, mega: 1 },
+    fs: { su: 17, ac: 4, rc: 21, dmg: 98, hs: 28, bs: 14, kb: 14, rng: 1120, y0: 700, y1: 1650, lvl: 'm', adv: 26, dizzy: 58, anim: 'parcel', w: 1, sp: 1 },
+    m:  { su: 15, ac: 8, rc: 34, dmg: 375, hs: 50, bs: 24, kb: 30, rng: 1900, y0: 300, y1: 1700, lvl: 'm', adv: 0, tie: 10, anim: 'lullaby', w: 1, sp: 1, mega: 1 },
   }),
   F({
     id: 'hrc', name: 'Hrc', short: 'HRC',
@@ -147,16 +148,16 @@ export const ROSTER = [
   }),
   F({
     id: 'zula', name: 'Zula', short: 'ZULA',
-    tag: 'Magician on a coffee break. Pick a card.',
-    quote: 'And for my next trick, your pride disappears.',
-    hello: ['Pick a card. Any bruise.', 'Nothing up my sleeve. Almost.'],
+    tag: 'One deck, two islands, three printers. All of them running.',
+    quote: 'Good game. The print will be ready in nine hours.',
+    hello: ['Shuffle up and deal.', 'Wait, I have to level the bed first.'],
     color: '#c08be8', stats: { Speed: 4, Power: 3, Reach: 4, Tricks: 5 },
-    hp: 1780, walkF: 26, walkB: 21, dashV: 76, dmgPct: 96,
-    names: { s: 'Pick a card', fs: 'Now you see me', m: 'Too many rabbits' },
-    about: { s: 'Three cards. All of them are the wrong one.', fs: 'Gone in a puff, back with an uppercut.', m: 'Seven rabbits out of one hat. They are in a hurry.' },
-    s:  { su: 17, ac: 1, rc: 28, dmg: 32, hs: 18, bs: 13, kb: 18, lvl: 'm', proj: 'cards', anim: 'cards', w: 0, sp: 1 },
-    fs: { su: 18, ac: 4, rc: 27, dmg: 88, hs: 34, bs: 12, kb: 24, rng: 930, y0: 500, y1: 1900, lvl: 'm', adv: 48, invul: 16, launch: 96, anim: 'vanish', w: 2, sp: 1 },
-    m:  { su: 14, ac: 1, rc: 42, dmg: 56, hs: 24, bs: 18, kb: 26, lvl: 'm', proj: 'rabbits', anim: 'hat', w: 1, sp: 1, mega: 1 },
+    hp: 1910, walkF: 26, walkB: 21, dashV: 76, dmgPct: 111,
+    names: { s: 'Goblin tokens', fs: 'Counterspell', m: 'Layer by layer' },
+    about: { s: 'One red card, three goblins. They run straight for the shins.', fs: 'Two blue mana and a "no". Blows and flying things bounce right off.', m: 'The printer lands, prints you to 99 percent, and then it makes spaghetti.' },
+    s:  { su: 16, ac: 1, rc: 28, dmg: 43, hs: 18, bs: 12, kb: 18, lvl: 'm', proj: 'goblins', anim: 'tokens', w: 0, sp: 1 },
+    fs: { su: 5, ac: 20, rc: 17, dmg: 95, hs: 26, bs: 13, kb: 90, rng: 860, y0: 300, y1: 1750, lvl: 'm', ward: 1, late: 9, anim: 'counterspell', w: 1, sp: 1 },
+    m:  { su: 16, ac: 8, rc: 34, dmg: 375, hs: 50, bs: 26, kb: 30, rng: 2300, y0: 0, y1: 1700, lvl: 'm', tie: 9, anim: 'print', w: 2, sp: 1, mega: 1 },
   }),
   F({
     id: 'perky', name: 'Perky', short: 'PERKY',
@@ -218,8 +219,7 @@ export const PROJ = {
   boat:    { x: 480, y: 900,  vx: 76, vy: 0,   g: 0, acc: 0,  r: 170, h: 200, life: 120, hits: 1, gap: 0 },
   krafna:  { x: 520, y: 220,  vx: 68, vy: 0,   g: 0, acc: 0,  r: 190, h: 200, life: 130, hits: 1, gap: 0 },
   ball:    { x: 560, y: 1050, vx: 90, vy: -44, g: 4, acc: 0,  r: 170, h: 260, life: 130, hits: 1, gap: 0, bounce: 62 },
-  cards:   { x: 560, y: 1230, vx: 90, vy: 0,   g: 0, acc: 0,  r: 220, h: 180, life: 120, hits: 3, gap: 5 },
-  rabbits: { x: -1700, y: 500, vx: 84, vy: 0,  g: 0, acc: 0,  r: 800, h: 800, life: 150, hits: 7, gap: 8, kdLast: 1, mega: 1 },
+  goblins: { x: 640, y: 300, vx: 86, vy: 0,    g: 0, acc: 0,  r: 330, h: 300, life: 120, hits: 3, gap: 6 },
   dragon:  { x: 620, y: 1260, vx: 78, vy: 0,   g: 0, acc: 0,  r: 230, h: 200, life: 130, hits: 1, gap: 0 },
   three:   { x: 260, y: 1980, vx: 0,  vy: 84,  g: 5, acc: 0,  r: 240, h: 170, life: 100, hits: 1, gap: 0, aim: 34, fs: 1 },
   papers:  { x: 540, y: 1180, vx: 82, vy: 0,   g: 0, acc: 0,  r: 210, h: 200, life: 130, hits: 2, gap: 8 },
@@ -234,8 +234,8 @@ export const moveOf = (ch, id) => table[ch][id];
 
 /** what some of them say when they meet: 'first>second' */
 export const RIVALS = {
-  'puffer>baron': 'Jameson or Schnaps?', 'baron>puffer': 'Schnaps. Always Schnaps.', 'zip>puffer': 'I drink vodka. We are not the same.', 'puffer>zip': 'Your bottle has no harp on it.', 'kud>kremsnita': 'Nets, ropes, what is the difference?', 'kremsnita>kud': 'Mine come with a boat.', 'heki>zip': 'That zip conducts, you know.', 'zip>heki': 'The belly is insulated.',
-  'maestro>shades': 'You scare the dolphins, man.', 'shades>maestro': 'BLEEEGH. That was for the dolphins.', 'hrc>zula': 'Can you make Monday disappear?', 'zula>hrc': 'I can make you disappear.', 'heki>maestro': 'Water and electricity. Bad idea.', 'maestro>heki': 'Best idea all day.', 'maestro>kremsnita': 'You need a boat for that?', 'kremsnita>maestro': 'You need a wave for that?', 'kud>hrc': 'You are in the paint, sleepy.', 'hrc>kud': 'I play from the bed.', 'baron>zula': 'Not impressed. Where is my watch?', 'zula>baron': 'Which watch?',
-  'perky>alvir': 'Karate is judo with worse manners.', 'alvir>perky': 'And who paid for that mat?', 'alvir>puffer': 'Is that bottle a business expense?', 'puffer>alvir': 'It is medicine.', 'alvir>zula': 'Undeclared rabbits. Again.', 'zula>alvir': 'What rabbits?', 'perky>hrc': 'The bigger they are, the nicer the arc.', 'hrc>perky': 'Will there be a mat? I might stay there.', 'baron>alvir': 'The Schnaps is homemade.', 'alvir>baron': 'Mine has a pear in it.', 'perky>shades': 'We bow in silence here.', 'shades>perky': 'Silence? BLEEEGH.', 'perky>zip': 'Nice belly. Want to borrow a dumbbell?', 'zip>perky': 'It is a keg. I do not need a six-pack.', 'perky>kremsnita': 'Upper body day, every day?', 'kremsnita>perky': 'You have a gym at home? I am the gym.',
-  'maho>heki': 'Do you have a charger?', 'heki>maho': 'Three phases. Do not lick it.', 'maho>kud': 'I only shoot threes.', 'kud>maho': 'Then who gets the rebound?', 'maho>alvir': 'The car is a company car.', 'alvir>maho': 'And which company is that?', 'maho>baron': 'I am driving. Just the one.', 'baron>maho': 'Give me the keys.', 'maho>zula': 'I also have a deck.', 'zula>maho': 'Mine has real rabbits.', 'maho>hrc': 'Went to bed at five.', 'hrc>maho': 'I got up at five. In the afternoon.', 'maho>zip': 'You need a lift?', 'zip>maho': 'I would rather run. Like this.',
+  'puffer>baron': 'Jameson or Schnaps?', 'baron>puffer': 'Schnaps. Always Schnaps.', 'zip>puffer': 'I drink vodka. We are not the same.', 'puffer>zip': 'Your bottle has no harp on it.', 'kud>kremsnita': 'Nets, ropes, what is the difference?', 'kremsnita>kud': 'Mine come with a boat.', 'heki>hrc': 'You look tired. Ohm\'s law?', 'hrc>heki': 'Yes please. I brought a pillow.', 'heki>zula': 'Your printer has no ground wire.', 'zula>heki': 'It has never complained.', 'heki>zip': 'That zip conducts, you know.', 'zip>heki': 'The belly is insulated.',
+  'maestro>shades': 'You scare the dolphins, man.', 'shades>maestro': 'BLEEEGH. That was for the dolphins.', 'hrc>zula': 'Can you print a sofa?', 'zula>hrc': 'Yes. It takes until March.', 'heki>maestro': 'Water and electricity. Bad idea.', 'maestro>heki': 'Best idea all day.', 'maestro>kremsnita': 'You need a boat for that?', 'kremsnita>maestro': 'You need a wave for that?', 'kud>hrc': 'You are in the paint, sleepy.', 'hrc>kud': 'I play from the bed.', 'baron>zula': 'I raise my eyebrow.', 'zula>baron': 'In response, I counter it.',
+  'perky>alvir': 'Karate is judo with worse manners.', 'alvir>perky': 'And who paid for that mat?', 'alvir>puffer': 'Is that bottle a business expense?', 'puffer>alvir': 'It is medicine.', 'alvir>zula': 'How much for this piece of cardboard?', 'zula>alvir': 'Please do not tell anyone.', 'perky>hrc': 'The bigger they are, the nicer the arc.', 'hrc>perky': 'Will there be a mat? I might stay there.', 'baron>alvir': 'The Schnaps is homemade.', 'alvir>baron': 'Mine has a pear in it.', 'perky>shades': 'We bow in silence here.', 'shades>perky': 'Silence? BLEEEGH.', 'perky>zip': 'Nice belly. Want to borrow a dumbbell?', 'zip>perky': 'It is a keg. I do not need a six-pack.', 'perky>kremsnita': 'Upper body day, every day?', 'kremsnita>perky': 'You have a gym at home? I am the gym.',
+  'maho>heki': 'Do you have a charger?', 'heki>maho': 'Three phases. Do not lick it.', 'maho>kud': 'I only shoot threes.', 'kud>maho': 'Then who gets the rebound?', 'maho>alvir': 'The car is a company car.', 'alvir>maho': 'And which company is that?', 'maho>baron': 'I am driving. Just the one.', 'baron>maho': 'Give me the keys.', 'maho>zula': 'I play online. No shuffling.', 'zula>maho': 'Mine smells like cardboard. Yours?', 'maho>hrc': 'Went to bed at five.', 'hrc>maho': 'I got up at five. In the afternoon.', 'maho>zip': 'You need a lift?', 'zip>maho': 'I would rather run. Like this.',
 };

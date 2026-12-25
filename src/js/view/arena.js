@@ -100,7 +100,7 @@ const SQUARE_DRAWN = [
   { top: '#34306a', mid: '#b8587a', low: '#ffb468', sun: '#ffc490', sunI: 2.7, dir: [-2.6, 4.6, 6.5], sky: '#b490bc', ground: '#5a4448', hemi: 1.45, fog: '#b8706a', lamp: .75, glow: .75, burn: '#ff7a2e', shade: '#74568c', lit: '#ffe8d2', mist: '#b0647a', thick: .62, sat: 1.04, tint: '#ecd0cc', beam: '#7a3a20' },
   { top: '#060c28', mid: '#182c66', low: '#4a62a0', sun: '#c8d8ff', sunI: 2.3, dir: [2.2, 5.4, 6.5], sky: '#6c86cc', ground: '#443a44', hemi: 1.35, fog: '#22346a', lamp: 1, glow: 1, burn: '#ffb04e', shade: '#4a5490', lit: '#e6ecff', mist: '#2a3f78', thick: .60, sat: 1.04, tint: '#d8e0ff', beam: '#1a2c60' },
 ].map((o, i) => ({ ...SQUARE[i], ...o }));
-const setsOf = (map) => (map === 'trg' ? (ani.value ? SQUARE_DRAWN : SQUARE) : map === 'vanda' ? (ani.value ? BAR_DRAWN : BAR) : ani.value ? DRAWN : TIMES);
+const setsOf = (map) => (map === 'trg' || map === 'kapljica' ? (ani.value ? SQUARE_DRAWN : SQUARE) : map === 'vanda' ? (ani.value ? BAR_DRAWN : BAR) : ani.value ? DRAWN : TIMES);
 
 export class Arena {
   constructor(scene, rimUniform) {
@@ -108,11 +108,11 @@ export class Arena {
     this.sky(); this.lights(); this.ground(); this.stairs(); this.furniture(); this.trees(); this.museum(); this.festival(); this.pigeons();
     this.t = 0; this.map = 'park'; snowy.value = winterNow() ? 1 : 0; this.setTime(0, true);
   }
-  /** 'park', 'vanda' or 'trg'; a place is only built when somebody goes there */
+  /** 'park', 'vanda', 'trg' or 'kapljica'; a place is only built when somebody goes there */
   setMap(map, build) {
     if (map === this.map) return false; this.map = map; snowy.value = map === 'park' && winterNow() ? 1 : 0; const S = this.sites || (this.sites = {}); if (map !== 'park' && !S[map]) { S[map] = build(map); this.scene.add(S[map].group); if (S[map].live) this.scene.add(S[map].live); }
-    this.group.visible = map === 'park'; for (const k in S) S[k].group.visible = k === map; this.site = S[map] || null; if (map === 'trg') this.site.group.add(this.skyMesh); else this.group.add(this.skyMesh); this.showLive(true);
-    this.lamp.position.set(...{ park: [-.3, 3.5, 2.2], vanda: [.72, 2.35, -2.2], trg: [.55, 3.1, 1.4] }[map]); this.setTime(0, true); return true;
+    this.group.visible = map === 'park'; for (const k in S) S[k].group.visible = k === map; this.site = S[map] || null; if (map === 'trg' || map === 'kapljica') this.site.group.add(this.skyMesh); else this.group.add(this.skyMesh); this.showLive(true);
+    this.lamp.position.set(...{ park: [-.3, 3.5, 2.2], vanda: [.72, 2.35, -2.2], trg: [.55, 3.1, 1.4], kapljica: [1.2, 3.0, 1.3] }[map]); this.setTime(0, true); return true;
   }
   /** the moving things that are not part of the painting */
   showLive(on) { this.live.visible = on && this.map === 'park'; for (const k in this.sites) if (this.sites[k].live) this.sites[k].live.visible = on && k === this.map; }

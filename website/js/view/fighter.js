@@ -249,7 +249,7 @@ export class Fighter {
   /** the face eases from one expression to the next, and blinks */
   expression(dt) {
     this.blink -= dt; if (this.blink < -.13) this.blink = 1.2 + Math.random() * 3.5; const bl = this.blink < 0 ? Math.sin(-this.blink / .13 * Math.PI) : 0, f = this.faceMesh;
-    if (!f) return; const q = Math.min(1, dt * 16); for (let i = 0; i < MOODS.length; i++) { const n = MOODS[i], w = n === this.mood ? 1 : this.mood === 'roar' ? (n === 'shout' ? 1 : n === 'angry' ? .85 : 0) : this.mood === 'grit' && n === 'angry' ? 1 : 0; this.mk[i] += (Math.max(w, n === 'angry' && this.mood === 'calm' ? this.focus : 0) - this.mk[i]) * q; f.morphTargetInfluences[i] = n === 'blink' ? bl * (1 - this.mk[2]) * (1 - this.mk[5]) : this.mk[i]; if (this.faceInk) this.faceInk.morphTargetInfluences[i] = f.morphTargetInfluences[i]; }
+    if (!f) return; const q = Math.min(1, dt * 16); for (let i = 0; i < MOODS.length; i++) { const n = MOODS[i], w = n === this.mood ? 1 : this.mood === 'roar' ? (n === 'shout' ? 1 : n === 'angry' ? .85 : 0) : this.mood === 'grit' && n === 'angry' ? 1 : 0; this.mk[i] += (Math.max(w, n === 'angry' && this.mood === 'calm' ? this.focus : 0) - this.mk[i]) * q; f.morphTargetInfluences[i] = n === 'blink' ? Math.max(this.mk[0], bl * (1 - this.mk[2]) * (1 - this.mk[5])) : this.mk[i]; if (this.faceInk) this.faceInk.morphTargetInfluences[i] = f.morphTargetInfluences[i]; }
   }
 
   /** Bend the skeleton to the pose. Hands and feet are given as positions; elbows and knees follow. */

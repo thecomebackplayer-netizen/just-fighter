@@ -8,7 +8,7 @@ const $ = (q) => document.querySelector(q), $$ = (q) => [...document.querySelect
 const { G, P, PH, ST, B, pOff } = S;
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('klupa.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('klupa.' + k, JSON.stringify(v)); } catch { /* private mode */ } } };
 const game = $('#game'), quietMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let snacks = store.get('snacks', true), lessons = null; const MAPS = ['park', 'vanda', 'trg'], WHERE = ['park', 'bar', 'square']; let map = Math.max(0, MAPS.indexOf(store.get('map', 'park')));
+let snacks = store.get('snacks', true), lessons = null; const MAPS = ['park', 'vanda', 'trg', 'kapljica'], WHERE = ['park', 'bar', 'square', 'terrace']; let map = Math.max(0, MAPS.indexOf(store.get('map', 'park')));
 const look = 'anime'; let stage, input, W = 1, H = 1, turned = false, screen = 'load', mode = 'menu', sim = null, rb = null, me = 0, ai = [null, null], paused = false, acc = 0, last = 0, bored = 0, stall = 0, endShown = false, tour = null, link = null, linking = null, ses = null, code = '';
 const pickd = [store.get('me', 0) % ROSTER.length, 1]; let level = store.get('level', 'medium'), picking = 0;
 if (pickd[1] === pickd[0]) pickd[1] = (pickd[0] + 3) % ROSTER.length;
@@ -62,7 +62,7 @@ function drawSelect() {
 }
 function ready() {
   Snd.sfx('pick'); if (mode === 'online') { if (ses.ready <= ses.match) { ses.choose(pickd[0]); ses.lock(); } if (screen === 'select') drawSelect(); return; } // ready is final: the other phone may already have started
-  if (mode === 'tour') { if (level === 'dummy') level = 'medium'; const rest = ROSTER.map((_, i) => i).filter((i) => i !== pickd[0] && i !== BOSS); for (let i = rest.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [rest[i], rest[j]] = [rest[j], rest[i]]; } tour = { list: [...rest.slice(0, 4), BOSS], at: 0, maps: [0, 1, 2, 0, 2].map((m) => (m + map) % 3) }; return fightTour(); }
+  if (mode === 'tour') { if (level === 'dummy') level = 'medium'; const rest = ROSTER.map((_, i) => i).filter((i) => i !== pickd[0] && i !== BOSS); for (let i = rest.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [rest[i], rest[j]] = [rest[j], rest[i]]; } tour = { list: [...rest.slice(0, 4), BOSS], at: 0, maps: [0, 1, 2, 3, 2].map((m) => (m + map) % MAPS.length) }; return fightTour(); }
   if (picking === 0) { picking = 1; drawSelect(); return; } solo(pickd[0], pickd[1], mode === 'local' ? null : level);
 }
 /** the last one on the tour: Damir, who has not waited with the bottle */
@@ -96,9 +96,9 @@ function drawShow() {
 }
 /** a real fight, only that the other one has agreed not to do anything */
 function playMove(k) {
-  const m = ROSTER[seen][k], r = ROSTER[seen]; poseShow(false); Snd.sfx('tap'); const gap = m.tie && m.mega ? 2700 : m.proj ? (PROJ[m.proj].x < 0 ? 2200 : 2500) : m.parry ? 900 : m.rage ? 2300 : Math.min(2300, Math.max(800, m.rng + m.adv * m.su * .6)) * (m.rng > 3000 ? .8 : 1) | 0; sim[pOff(0)] = -gap / 2 | 0; sim[pOff(1)] = sim[pOff(0)] + gap; sim[pOff(0) + P.METER] = S.METER_MAX;
+  const m = ROSTER[seen][k], r = ROSTER[seen]; poseShow(false); Snd.sfx('tap'); const gap = m.tie && m.mega ? Math.min(2700, m.rng - 300) : m.proj ? (PROJ[m.proj].x < 0 ? 2200 : 2500) : m.parry || m.ward ? 900 : m.rage ? 2300 : Math.min(2300, Math.max(800, m.rng + m.adv * m.su * .6)) * (m.rng > 3000 ? .8 : 1) | 0; sim[pOff(0)] = -gap / 2 | 0; sim[pOff(1)] = sim[pOff(0)] + gap; sim[pOff(0) + P.METER] = S.METER_MAX;
   // what gets pressed, and when: [frame, player, buttons]
-  const keys = [[14, 0, k === 'm' ? B.M : k === 's' ? B.S : B.S | B.R]]; if (m.parry) keys.push([13, 1, B.P]); if (m.rage) keys.push([110, 0, B.S], [215, 0, B.R | B.S]);
+  const keys = [[14, 0, k === 'm' ? B.M : k === 's' ? B.S : B.S | B.R]]; if (m.parry || m.ward) keys.push([13, 1, B.P]); if (m.rage) keys.push([110, 0, B.S], [215, 0, B.R | B.S]);
   demo = { t: 0, keys, end: 0, k }; acc = 0; turn.cut = true; const cap = $('#s-cap'); text(cap.firstElementChild, r.names[k]); text(cap.lastElementChild, r.about[k]); cap.firstElementChild.style.color = r.color; $('#show').classList.add('playing'); $(`#s-moves [data-m=${k}]`).setAttribute('aria-pressed', true);
 }
 function runDemo() {
@@ -161,11 +161,11 @@ function hud(s) {
   if (pops.length && performance.now() > pops[0]) { pops.length = 0; $('#say').replaceChildren(); }
 }
 /** what an event of the fight sounds like */
-function noise(e, s) { if (e.type === 'grab' && e.d > 2) Snd.voice(['tied', 'pulledin', 'reps', 'rounds', 'boop', 'ride'][e.d - 3]); if (e.type === 'special' || e.type === 'mega') { const mv = s[pOff(e.p) + P.MV]; if (mv >= 0) Snd.voice(moveOf(S.formOf(s, e.p), mv).anim); } Snd.sfx(e.type, e.type === 'grab' && e.d > 2 ? 0 : e.d); }
+function noise(e, s) { if (e.type === 'grab' && e.d > 2) Snd.voice(['tied', 'pulledin', 'reps', 'rounds', 'boop', 'ride', 'printing', 'sleepy', 'climbing'][e.d - 3]); if (e.type === 'special' || e.type === 'mega') { const mv = s[pOff(e.p) + P.MV]; if (mv >= 0) Snd.voice(moveOf(S.formOf(s, e.p), mv).anim); } Snd.sfx(e.type, e.type === 'grab' && e.d > 2 ? 0 : e.d); }
 function onEvent(e, s) {
   if (e.type === 'mega' && screen === 'hud') { e.cut = true; cutIn(e.p, s); }
   stage.event(e, s); noise(e, s);
-  if (e.type === 'ko') Snd.crowd('cheer'); else if (e.type === 'hit' && e.d > 1 || e.type === 'dizzy' || e.type === 'parry') Snd.crowd('ooh', .8);
+  if (e.type === 'ko') Snd.crowd('cheer'); else if (e.type === 'hit' && e.d > 1 || e.type === 'dizzy' || e.type === 'parry' || e.type === 'countered') Snd.crowd('ooh', .8);
   if (e.type === 'time' && place() === 2) for (let i = 0; i < 3; i++) setTimeout(() => Snd.sfx('bell'), i * 700);
   if (e.type === 'fight') announce('Fajt!', 700); else if (e.type === 'ko') announce(e.d ? 'Flawless!' : 'Nap time!', 1700); else if (e.type === 'time') announce(['Museum is closing!', 'Last orders!', 'The bells say stop!'][place()], 1700); if (e.type === 'hit' && e.p === me && e.d && ai[me] === null && !quietMotion) navigator.vibrate?.(12 + e.d * 10);
 }

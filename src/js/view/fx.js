@@ -1,7 +1,11 @@
 // Confetti, stars, cream, comic words and the props that fly about.
 import * as THREE from '../../vendor/three.js';
 import { benchMat, parkMat, benchBatch, Batch, M, boxG, cylG, sphG, rod, cv } from './arena.js'; import { gear } from './acts.js';
+import { balletGear } from './ballet.js';
+import { benchGear } from './bench.js';
 import { dojoGear } from './dojo.js'; import { garageGear } from './garage.js';
+import { summitGear } from './summit.js';
+import { printerGear } from './printer.js';
 
 const MAX = 420, CELL = 4; // 4x4 atlas
 const T = { star: 0, ring: 1, puff: 2, confetti: 3, cream: 4, note: 5, note2: 6, feather: 7, spark: 8, glow: 9, flare: 10, burst: 11, drop: 12, line: 13, heart: 14, zig: 15 };
@@ -101,11 +105,6 @@ export class Fx {
     const mic = (B) => { B.add(cylG, '#1b1c22', M(0, -.03, 0, 0, .014, .15, .014)); B.add(sphG, '#aeb6c2', M(0, .065, 0, 0, .030, .034, .030)); B.add(cylG, '#e8b13c', M(0, .038, 0, 0, .020, .012, .020)); };
     // a krafna: golden, a pale ring around the middle, sugar on top, rolling on its edge
     const krafna = (B) => { B.add(sphG, '#c9782e', M(0, 0, 0, 0, .20, .20, .13)); B.add(cylG, '#f0cf94', M(0, 0, 0, 0, .203, .05, .203, Math.PI / 2)); B.add(sphG, '#fff6ea', M(0, 0, .055, 0, .13, .13, .085)); B.add(sphG, '#a81f35', M(0, 0, .128, 0, .035, .035, .02)); };
-    const card = (B, x, y, z, rz, red) => { B.add(boxG, '#fffdf6', M(x, y, z, 0, .115, .17, .006, 0, rz)); B.add(boxG, red ? '#d8233a' : '#1d1f28', M(x, y, z + .004, 0, .045, .045, .004, 0, rz + .785)); B.add(boxG, '#5a3a9c', M(x, y, z - .004, 0, .095, .15, .004, 0, rz)); };
-    const cards = (B) => { card(B, .12, 0, 0, 1.5, 1); card(B, -.03, .10, .03, 1.2, 0); card(B, -.10, -.09, -.03, 1.8, 1); };
-    const rabbit = (B, x, y, z, k, c) => { const q = (px, py, pz, sx, sy, sz, col = c, rz = 0) => B.add(sphG, col, M(x + px * k, y + py * k, z + pz * k, 0, sx * k, sy * k, sz * k, 0, rz)); q(0, .15, 0, .19, .14, .13); q(.17, .27, 0, .105, .10, .095); q(.12, .43, .04, .032, .13, .022, c, .25); q(.12, .43, -.04, .032, .13, .022, c, .25); q(.13, .43, .052, .016, .09, .014, '#f2a7b8', .25); q(-.19, .18, 0, .055, .055, .055, '#ffffff'); q(.245, .29, .055, .018, .022, .014, '#1d1f28'); q(.275, .255, 0, .02, .016, .02, '#e8708c'); q(.10, .03, .06, .08, .035, .04); q(-.08, .03, .06, .10, .035, .045); };
-    const rabbits = (B) => { [[.62, .0, .25, 1.25, '#fbf8f2'], [.05, .34, -.15, 1.05, '#d9cdbd'], [-.45, .02, .30, 1.5, '#ffffff'], [-.78, .42, -.10, 1.0, '#bfa58c'], [.42, .55, .05, .95, '#fbf8f2'], [-1.05, .05, .1, 1.2, '#e9e2d6']].forEach((r) => rabbit(B, ...r)); };
-    const hat = (B) => { B.add(cylG, '#17161d', M(0, .10, 0, 0, .105, .20, .105)); B.add(cylG, '#17161d', M(0, .005, 0, 0, .175, .012, .175)); B.add(cylG, '#8a4fc4', M(0, .035, 0, 0, .108, .04, .108)); };
     const whisky = (B) => { const G = '#1d6b3f', g2 = '#2f8a55'; B.add(cylG, G, M(0, -.01, 0, 0, .043, .17, .043)); B.add(sphG, G, M(0, .075, 0, 0, .043, .034, .043)); B.add(cylG, g2, M(0, .125, 0, 0, .0165, .08, .0165)); B.add(cylG, '#d9b45a', M(0, .172, 0, 0, .019, .032, .019)); B.add(cylG, '#f3e6c4', M(0, -.015, 0, 0, .0445, .085, .0445)); B.add(cylG, '#b5372c', M(0, .012, 0, 0, .0448, .012, .0448)); B.add(sphG, '#d9b45a', M(0, -.022, .043, 0, .016, .016, .005)); };
     // a skipper's cap: white top, dark band with gold, black peak in front
     const cap = (B) => { const top = new THREE.CylinderGeometry(1.24, 1, 1, 18), band = new THREE.CylinderGeometry(1, 1, 1, 18), peak = new THREE.CylinderGeometry(1, 1, 1, 14, 1, false, -1.15, 2.3); B.add(band, '#141a30', M(0, .028, 0, 0, .118, .056, .130)); B.add(top, '#fbfaf4', M(0, .088, -.004, 0, .120, .066, .132, .08)); B.add(new THREE.SphereGeometry(1, 18, 8), '#ffffff', M(0, .118, -.006, 0, .147, .030, .160, .08)); B.add(peak, '#0c0f1a', M(0, .000, .052, 0, .118, .012, .142, .36)); B.add(band, '#e3b64a', M(0, .010, .0, 0, .1195, .010, .1315));
@@ -122,15 +121,19 @@ export class Fx {
       B.add(boxG, '#f7f8fb', M(.42, .30, 0, 0, .03, .78, 1.16)); for (const [y, z, h, w] of [[.68, 0, .035, 1.18], [-.08, 0, .035, 1.18], [.30, .575, .79, .035], [.30, -.575, .79, .035], [.44, 0, .025, .46], [.12, 0, .025, .46], [.28, .22, .34, .025], [.28, -.22, .34, .025]]) B.add(boxG, '#d8322b', M(.418, y, z, 0, .036, h, w)); B.add(boxG, O, M(.32, 0, 0, 0, .16, .03, .10)); rod(B, [.44, .25, 0], [.86, .10, 0], .035, '#39405a'); rod(B, [.86, .22, 0], [.86, -2.35, 0], .055, '#39405a'); B.add(cylG, '#2a2f44', M(.86, -2.32, 0, 0, .20, .05, .20)); };
     const skin = cv(512, 256, (c, w, h) => { c.fillStyle = '#ee9142'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(170,84,26,.35)'; for (let y = 3; y < h; y += 7) for (let x = (y % 2) * 3; x < w; x += 7) c.fillRect(x, y, 2.4, 2.4); c.strokeStyle = '#2a1712'; c.lineWidth = 10; const l = (...q) => { c.beginPath(); q.forEach(([x, y], i) => (i ? c.lineTo(x * w, y * h) : c.moveTo(x * w, y * h))); c.stroke(); }; l([0, .5], [1, .5]); for (const x of [0, .25, .5, .75, 1]) l([x, 0], [x, 1]); for (const x of [.125, .625]) { c.beginPath(); c.ellipse(x * w, h * .5, w * .085, h * .33, 0, 0, 7); c.stroke(); } });
     const ballM = parkMat(new THREE.MeshStandardMaterial({ map: skin, roughness: .75 })), ballG = new THREE.SphereGeometry(.125, 24, 16), basket = () => { const m = new THREE.Mesh(ballG, ballM); m.castShadow = true; m.visible = false; S.add(m); return m; };
-    this.proj = [0, 1].map(() => ({ boat: mk(boat), krafna: mk(krafna), ball: basket(), cards: mk(cards), rabbits: mk(rabbits) })); const two = (f) => [mk(f), mk(f)];
+    this.proj = [0, 1].map(() => ({ boat: mk(boat), krafna: mk(krafna), ball: basket() })); const two = (f) => [mk(f), mk(f)];
     // glowing code that floats in the air while Mimi types
     const codeT = cv(256, 160, (c) => { c.fillStyle = 'rgba(8,26,40,.72)'; c.fillRect(0, 0, 256, 160); c.strokeStyle = '#6ff0ff'; c.lineWidth = 4; c.strokeRect(2, 2, 252, 156); c.font = '15px monospace'; ['while (wind) {', '  boats.push(fold(paper));', '  if (friday) deploy();', '}', '// TODO: tests'].forEach((l, i) => { c.fillStyle = ['#ffb35c', '#8ff7c8', '#ffffff', '#ffb35c', '#6f8ba0'][i]; c.fillText(l, 14, 32 + i * 26); }); });
     this.screenMat = new THREE.MeshBasicMaterial({ map: codeT, transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false, fog: false }); const screen = () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(.62, .39), this.screenMat); m.visible = false; m.renderOrder = 4; S.add(m); return m; };
     this.snack = { cake: mk(cake), bottle: mk(whisky), chute: mk(chute) };
     this.santa = [0, 1, 2, 3, 4].map(() => mk(santa));
-    this.held = { krafna: two(krafna), hat: two(hat), ball: [basket(), basket()], whisky: two(whisky), cap: two(cap), hoop: two(hoop), bollard: two(bollard), boat: two(boat), bottle: two(bottle), mic: two(mic), screen: [screen(), screen()], phone: [0, 1].map(() => mk((B) => { B.add(boxG, '#15161b', M(0, 0, 0, 0, .10, .19, .014)); B.add(boxG, '#7fd0ff', M(0, 0, -.008, 0, .086, .165, .002)); B.add(sphG, '#444', M(.03, .07, .008, 0, .012, .012, .006)); })) };
+    this.held = { krafna: two(krafna), ball: [basket(), basket()], whisky: two(whisky), cap: two(cap), hoop: two(hoop), bollard: two(bollard), boat: two(boat), bottle: two(bottle), mic: two(mic), screen: [screen(), screen()], phone: [0, 1].map(() => mk((B) => { B.add(boxG, '#15161b', M(0, 0, 0, 0, .10, .19, .014)); B.add(boxG, '#7fd0ff', M(0, 0, -.008, 0, .086, .165, .002)); B.add(sphG, '#444', M(.03, .07, .008, 0, .012, .012, .006)); })) };
     this.rope = [0, 1].map(() => this.cord(46, .020)); this.coil = [0, 1].map(() => this.cord(132, .0205)); // the line that runs, and the turns around whoever is tied up
     this.T = T; gear(this, mk, two, M, { boxG, sphG, cylG }); dojoGear(this, mk, two, M, { boxG, sphG, cylG }); garageGear(this, mk, two, M, { boxG, sphG, cylG }); // surfboards and lightning
+    balletGear(this, mk, two, M, { sphG });
+    summitGear(this, mk, two, M, { boxG, sphG, cylG });
+    benchGear(this, mk, two, M, { boxG, sphG, cylG });
+    printerGear(this, mk, two, M, { boxG, sphG, cylG }); // goblins and the printer
     this.bench = [0, 1].map(() => { const m = benchBatch().mesh(benchMat()); m.castShadow = true; m.visible = false; S.add(m); return m; });
     this.glowTex = cv(64, 64, (c) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(.3, 'rgba(255,255,255,.6)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
     const beamT = cv(256, 64, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); [['0', 'rgba(255,60,90,0)'], ['.12', 'rgba(255,70,80,.55)'], ['.24', 'rgba(255,170,40,.8)'], ['.38', 'rgba(255,240,150,1)'], ['.5', '#ffffff'], ['.62', 'rgba(255,250,190,1)'], ['.76', 'rgba(110,230,160,.8)'], ['.88', 'rgba(70,150,255,.55)'], ['1', 'rgba(90,60,255,0)']].forEach(([p, k]) => g.addColorStop(+p, k)); c.fillStyle = g; c.fillRect(0, 0, w, h); });

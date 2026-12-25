@@ -5,8 +5,8 @@ import { MOVE_ID, PROJ, ROSTER } from './roster.js';
 const mine = (e, v, s) => e.type === 'hit' && e.p === 1 && s[pOff(0) + P.ST] === ST.ATTACK && s[pOff(0) + P.MV] === MOVE_ID[v];
 const jab = (s) => s[pOff(0) + P.ST] === ST.ATTACK && s[pOff(0) + P.MV] <= MOVE_ID.p3;
 
-/** the special that follows a kick: a high ball is in the air for too long, so there it is the other one */
-export const comboMove = (c) => (PROJ[c.fs.proj]?.aim ? 's' : 'fs');
+/** the special that follows a kick: a high ball is in the air for too long and a counterspell waits for something, so there it is the other one */
+export const comboMove = (c) => (PROJ[c.fs.proj]?.aim || c.fs.ward ? 's' : 'fs');
 
 /** text: the task, with buttons in [brackets]; done(event, state, fighter): true when it is solved; foe(state): what the partner presses */
 export const LESSONS = [

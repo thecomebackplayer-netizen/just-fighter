@@ -1,8 +1,8 @@
 # Just Fighter
 
-Thirteen friends. Three places. Zero dignity.
+Thirteen friends. Four places. Zero dignity.
 
-A funny 3D anime fighting game for phones held sideways, set in Samobor: the park behind the museum, the bar Vanda, and Trg kralja Tomislava. Nobody gets hurt, the worst that happens is nap time.
+A funny 3D anime fighting game for phones held sideways, set in Samobor: the park behind the museum, the bar Vanda, Trg kralja Tomislava, and the terrace of the restaurant Zlatna kapljica. Nobody gets hurt, the worst that happens is nap time.
 
 ## Play it
 
@@ -36,7 +36,7 @@ New here? Pick **Quick fight**, then **Practice**: ten short lessons.
 | `src/js/sim.js` | the rules of the fight: whole numbers only, 60 steps a second, identical on both phones |
 | `src/js/ai.js`, `lessons.js` | computer opponents, practice lessons |
 | `src/js/netcode.js`, `transports.js` | online play |
-| `src/js/view/` | everything you see: fighters, movement, the three places, effects |
+| `src/js/view/` | everything you see: fighters, movement, the four places, effects |
 | `src/js/audio.js` | all sound and music, made by the browser, no sound files |
 | `website/` | the finished website, made by `npm run web` |
 | `tools/` | balance check (`node tools/balance.mjs 40 hard`), balance suggestions (`node tools/tune.mjs`), textures |
