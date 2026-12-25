@@ -1,6 +1,6 @@
 # Just Fighter
 
-Ten friends. Three places. Zero dignity.
+Twelve friends. Three places. Zero dignity.
 
 A funny 3D anime fighting game for phones held sideways, set in Samobor: the park behind the museum, the bar Vanda, and Trg kralja Tomislava. Nobody gets hurt, the worst that happens is nap time.
 

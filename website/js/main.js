@@ -161,7 +161,7 @@ function hud(s) {
   if (pops.length && performance.now() > pops[0]) { pops.length = 0; $('#say').replaceChildren(); }
 }
 /** what an event of the fight sounds like */
-function noise(e, s) { if (e.type === 'grab' && e.d === 3) Snd.voice('tied'); if (e.type === 'special' || e.type === 'mega') { const mv = s[pOff(e.p) + P.MV]; if (mv >= 0) Snd.voice(moveOf(S.formOf(s, e.p), mv).anim); } Snd.sfx(e.type, e.type === 'grab' && e.d === 3 ? 0 : e.d); }
+function noise(e, s) { if (e.type === 'grab' && e.d > 2) Snd.voice(['tied', 'shoulder', 'ippon', 'stamped'][e.d - 3]); if (e.type === 'special' || e.type === 'mega') { const mv = s[pOff(e.p) + P.MV]; if (mv >= 0) Snd.voice(moveOf(S.formOf(s, e.p), mv).anim); } Snd.sfx(e.type, e.type === 'grab' && e.d > 2 ? 0 : e.d); }
 function onEvent(e, s) {
   if (e.type === 'mega' && screen === 'hud') { e.cut = true; cutIn(e.p, s); }
   stage.event(e, s); noise(e, s);

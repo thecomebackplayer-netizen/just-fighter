@@ -4,7 +4,7 @@ import * as THREE from '../../vendor/three.js';
 import { breeze } from './arena.js'; import { DRAWN_SKIN, DRAWN_HAIR, edge } from './looks.js'; import { reshape } from './build.js';
 
 let DATA = null; const TEX = {};
-const IDS = ['shades', 'maestro', 'puffer', 'zip', 'baron', 'kremsnita', 'heki', 'hrc', 'kud', 'zula'];
+const IDS = ['shades', 'maestro', 'puffer', 'zip', 'baron', 'kremsnita', 'heki', 'hrc', 'kud', 'zula', 'perky', 'alvir'];
 const FILES = { face: 'jpg', skin: 'jpg', eyes: 'jpg', cloth: 'jpg', clothn: 'jpg', shoes: 'jpg', hair: 'png', acloth: 'jpg', dface: 'jpg', body: 'jpg' };
 /** opens fighters-packed.json (tools/pack_fighters.mjs): the outline as JSON, and lists of numbers stored as differences */
 async function unpack(blob) {
@@ -128,7 +128,7 @@ const toon = (o, fl, sw, extra = '', cut = .5, pre = '', rim = '') => {
     outgoingLight = mix(outgoingLight, uAir.rgb, uAir.a) + uFlash * (.25 + diffuseColor.rgb * 2.5); if (uImpact > .5) outgoingLight = mix(vec3(.012, .006, .02), mix(uEdge * 1.1, vec3(1.), smoothstep(.10, .5, dot(dc, vec3(.33)))), a);
     #include <opaque_fragment>`);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vHigh; varying vec3 vFace;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFace = position;').replace('#include <project_vertex>', '#include <project_vertex>\nvHigh = (modelMatrix * vec4(transformed, 1.)).y;');
-  }); m.customProgramCacheKey = () => 'cel' + cut + extra + pre; return sw ? hangs(m, sw) : m;
+  }); m.customProgramCacheKey = () => 'cel' + cut + extra + pre + rim; return sw ? hangs(m, sw) : m;
 };
 const STRAND = 'float hs = vMapUvH.x, ht = vMapUvH.y; if (ht < .004) { vec3 sk = uSkin * mix(uShade * .5 + .42, uLit, a); outgoingLight = mix(outgoingLight, sk, smoothstep(.0, 1., hs)); } outgoingLight *= 1. - .42 * smoothstep(.30, .38, abs(fract(hs * 3. + ht * .35) - .5) * step(.03, ht)); float hb = dot(normal, normalize(normalize(vViewPosition) + vec3(uFrom * 1.5, .2))); outgoingLight += (dc * 1.1 + .02) * a * smoothstep(.90, .92, hb + .05 * sin(hs * 37. + ht * 3.)) * .8;';
 // folds in cloth are drawn, not shaded: a dark wedge under each fold, and a thin bright line on top of the big ones
@@ -146,7 +146,7 @@ const ANIME = {
   eyes: (id, fl) => hook(new THREE.MeshBasicMaterial({ map: TEX[id + '_eyes'], fog: false }), fl, (s) => { opaque(s, 'outgoingLight = smoothstep(vec3(.02), vec3(.75), outgoingLight) * vec3(.74, .69, .66); if (uForm.a > .4) outgoingLight = outgoingLight.r > .12 ? vec3(1.3, .95, .10) : vec3(.35, .02, .0); outgoingLight = mix(outgoingLight, uAir.rgb, uAir.a) + uFlash; if (uImpact > .5) outgoingLight = vec3(step(.3, outgoingLight.r));'); s.uniforms.uForm = fl.form; s.uniforms.uImpact = edge.uImpact; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uImpact; uniform vec4 uForm;'); }),
   ahair: (id, fl, sw) => { const m = toon({ color: DRAWN_HAIR[id], side: THREE.DoubleSide }, fl, sw, STRAND, .44), f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f(s, r); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vMapUvH;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMapUvH = uv;'); s.uniforms.uSkin = { value: new THREE.Color(DRAWN_SKIN[id]) }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vMapUvH; uniform vec3 uSkin;'); }; return m; },
   cloth: (id, fl, sw) => toon({ map: TEX[id + '_acloth'], normalMap: TEX[id + '_clothn'], normalScale: new THREE.Vector2(1.7, 1.7), side: THREE.DoubleSide }, fl, sw, FOLDS, .5, (id === 'baron' ? 'dc = pow(dc, vec3(.78));' : 'dc = pow(dc, vec3(.85));') + TWIN), shoes: (id, fl) => toon({ map: TEX[id + '_shoes'] }, fl, null, id === 'kremsnita' ? STEEL : ''),
-  lens: (id, fl) => id === 'zula' ? new THREE.MeshBasicMaterial({ color: 0xe6f2f8, transparent: true, opacity: .20, depthWrite: false, fog: false }) : toon({ color: id === 'baron' ? 0x1c2026 : 0x4d6a7c }, fl, null, 'float gl = fract((vViewPosition.y + vViewPosition.x * .6) * 14.); outgoingLight = dc * 1.1 + vec3(.55, .62, .66) * smoothstep(.55, .57, gl) * smoothstep(.85, .83, gl);'), metal: (id, fl) => toon({ color: id === 'baron' ? 0x14151a : id === 'zula' ? 0x3a3c44 : 0xd9a94a }, fl, null),
+  lens: (id, fl) => id === 'zula' || id === 'perky' ? new THREE.MeshBasicMaterial({ color: 0xe6f2f8, transparent: true, opacity: .20, depthWrite: false, fog: false }) : toon({ color: id === 'baron' ? 0x1c2026 : 0x4d6a7c }, fl, null, 'float gl = fract((vViewPosition.y + vViewPosition.x * .6) * 14.); outgoingLight = dc * 1.1 + vec3(.55, .62, .66) * smoothstep(.55, .57, gl) * smoothstep(.85, .83, gl);'), metal: (id, fl) => toon({ color: id === 'baron' || id === 'perky' ? 0x14151a : id === 'zula' ? 0x3a3c44 : 0xd9a94a }, fl, null, '', .5, '', id === 'perky' ? 'rimK = .12;' : ''),
 };
 /** the ink: a slightly larger dark shell. On the side of the light the line itself catches fire. */
 const inkFor = (sw, air, fine = 0) => new THREE.ShaderMaterial({ side: THREE.BackSide, defines: { FINE: fine ? '.50' : '1.', GLOW: fine ? '.35' : '1.5' }, uniforms: { ...edge, ...sw, uAir: air },
@@ -254,7 +254,7 @@ export class Fighter {
 
   /** Bend the skeleton to the pose. Hands and feet are given as positions; elbows and knees follow. */
   apply(p, dt = 1 / 60) {
-    const { J, B } = this; { const w = this.wild ? 1 : 0; if (this.dado !== w && dt > 0) { this.dado += Math.sign(w - this.dado) * Math.min(Math.abs(w - this.dado), dt * 2.6); this.flashU.form.value.w = this.dado; if (this.horns) for (const o of this.horns) { o.visible = this.dado > .02; o.scale.setScalar(Math.max(.02, this.dado)); } } this.group.scale.setScalar(1 + .17 * this.dado); } const D = this.dado;
+    const { J, B } = this; { const w = this.wild ? 1 : 0; if (this.dado !== w && dt > 0) { this.dado += Math.sign(w - this.dado) * Math.min(Math.abs(w - this.dado), dt * 2.6); this.flashU.form.value.w = this.dado; if (this.horns) for (const o of this.horns) { o.visible = this.dado > .02; o.scale.setScalar(Math.max(.02, this.dado)); } } this.group.scale.setScalar(1 + .17 * this.dado); if (this.squash) { this.group.scale.y *= 1 - .86 * this.squash; this.group.scale.x *= 1 + .30 * this.squash; this.group.scale.z *= 1 + .30 * this.squash; } } const D = this.dado;
     if (dt > 0) { p = this.physics(p, Math.min(dt, .034)); (this.shown || (this.shown = new Float32Array(POSE_N))).set(p); }
     this.body.rotation.set(p[L.tip], p[L.spin], p[L.roll], 'YXZ');
     // turn the whole body around the hips, not the feet

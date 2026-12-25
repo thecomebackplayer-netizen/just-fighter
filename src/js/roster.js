@@ -6,7 +6,7 @@
 //   su startup, ac active, rc recovery, dmg damage, hs hitstun, bs blockstun, kb pushback
 //   y0..y1 height of the hit (a crouching fighter is 1150 tall, a standing one 1750)
 //   lvl: h high, m mid (beats crouch-block), l low (beats stand-block), t throw, p none
-//   tie: a clean hit starts a throw scene (3: tied up with a rope), bounce: a ball that comes up again
+//   bench: which throw scene a grab starts, tie: which one a clean hit starts (3 rope, 4 and 5 over the shoulder, 6 rubber stamp), bounce: a ball that comes up again
 //   rage: turns Damir into Dado, armor: hits it shrugs off, invul: frames nothing can touch it
 //   adv forward speed during startup+active, multi/gap repeated hits, launch upward speed
 
@@ -157,6 +157,32 @@ export const ROSTER = [
     fs: { su: 18, ac: 4, rc: 27, dmg: 88, hs: 34, bs: 12, kb: 24, rng: 930, y0: 500, y1: 1900, lvl: 'm', adv: 48, invul: 16, launch: 96, anim: 'vanish', w: 2, sp: 1 },
     m:  { su: 14, ac: 1, rc: 42, dmg: 56, hs: 24, bs: 18, kb: 26, lvl: 'm', proj: 'rabbits', anim: 'hat', w: 1, sp: 1, mega: 1 },
   }),
+  F({
+    id: 'perky', name: 'Perky', short: 'PERKY',
+    tag: 'Judo sensei. Gravity does the homework.',
+    quote: 'Good fall. Now bow, and once more.',
+    hello: ['Lesson one: falling.', 'Shoes off. This will be quick.'],
+    color: '#5b8dff', stats: { Speed: 3, Power: 5, Reach: 2, Tricks: 4 },
+    hp: 1950, walkF: 27, walkB: 21, dashV: 80, dmgPct: 107,
+    names: { s: 'Foot sweep', fs: 'Over the shoulder', m: 'Flying lesson' },
+    about: { s: 'One quick foot, and the other one is looking at the sky.', fs: 'Grip, turn, goodbye. Cannot be blocked.', m: 'Takes the sleeve, turns in, and somebody learns to fly. Ippon!' },
+    s:  { su: 15, ac: 4, rc: 24, dmg: 92, hs: 26, bs: 11, kb: 34, rng: 1080, y0: 0, y1: 420, lvl: 'l', adv: 22, kd: 1, anim: 'footsweep', w: 1, sp: 1 },
+    fs: { su: 16, ac: 8, rc: 30, dmg: 205, hs: 0, bs: 0, kb: 0, rng: 960, y0: 1200, y1: 1700, lvl: 't', adv: 36, bench: 4, anim: 'grab', w: 2, sp: 1 },
+    m:  { su: 14, ac: 5, rc: 36, dmg: 370, hs: 50, bs: 24, kb: 40, rng: 980, y0: 500, y1: 1700, lvl: 'm', adv: 84, armor: 2, tie: 5, anim: 'sleeve', w: 2, sp: 1, mega: 1 },
+  }),
+  F({
+    id: 'alvir', name: 'Alvir', short: 'ALVIR',
+    tag: 'Karate master. Also needs to see your receipts.',
+    quote: 'Everything is in order. Except you.',
+    hello: ['Receipts, please.', 'First I count. Then I kick.'],
+    color: '#e2574c', stats: { Speed: 3, Power: 4, Reach: 5, Tricks: 3 },
+    hp: 1860, walkF: 28, walkB: 23, dashV: 80, dmgPct: 104,
+    names: { s: 'Paperwork', fs: 'Board meeting', m: 'Tax audit' },
+    about: { s: 'Two forms, signed and stamped. Both of them arrive.', fs: 'One chop through the whole archive. Shrugs off one hit.', m: 'A rubber stamp the size of a fridge. The answer is no.' },
+    s:  { su: 17, ac: 1, rc: 28, dmg: 48, hs: 19, bs: 14, kb: 22, lvl: 'm', proj: 'papers', anim: 'paperwork', w: 0, sp: 1 },
+    fs: { su: 19, ac: 4, rc: 28, dmg: 126, hs: 28, bs: 12, kb: 60, rng: 1060, y0: 400, y1: 1900, lvl: 'm', adv: 36, kd: 1, armor: 1, anim: 'chop', w: 2, sp: 1 },
+    m:  { su: 20, ac: 4, rc: 38, dmg: 345, hs: 50, bs: 24, kb: 40, rng: 5200, y0: 0, y1: 1700, lvl: 'm', adv: 0, tie: 6, anim: 'audit', w: 2, sp: 1, mega: 1 },
+  }),
 ];
 
 /** What a bottle of Schnaps does to Damir. Lasts RAGE frames; he never blocks worse, he only hits harder, walks faster and shrugs off one hit when he swings big. */
@@ -180,6 +206,7 @@ export const PROJ = {
   ball:    { x: 560, y: 1050, vx: 90, vy: -44, g: 4, acc: 0,  r: 170, h: 260, life: 130, hits: 1, gap: 0, bounce: 62 },
   cards:   { x: 560, y: 1230, vx: 90, vy: 0,   g: 0, acc: 0,  r: 220, h: 180, life: 120, hits: 3, gap: 5 },
   rabbits: { x: -1700, y: 500, vx: 84, vy: 0,  g: 0, acc: 0,  r: 800, h: 800, life: 150, hits: 7, gap: 8, kdLast: 1, mega: 1 },
+  papers:  { x: 540, y: 1180, vx: 82, vy: 0,   g: 0, acc: 0,  r: 210, h: 200, life: 130, hits: 2, gap: 8 },
 };
 export const PROJ_ID = Object.keys(PROJ);
 
@@ -193,4 +220,5 @@ export const moveOf = (ch, id) => table[ch][id];
 export const RIVALS = {
   'puffer>baron': 'Jameson or Schnaps?', 'baron>puffer': 'Schnaps. Always Schnaps.', 'zip>puffer': 'I drink vodka. We are not the same.', 'puffer>zip': 'Your bottle has no harp on it.', 'kud>kremsnita': 'Nets, ropes, what is the difference?', 'kremsnita>kud': 'Mine come with a boat.', 'heki>zip': 'That zip conducts, you know.', 'zip>heki': 'The belly is insulated.',
   'maestro>shades': 'You scare the dolphins, man.', 'shades>maestro': 'BLEEEGH. That was for the dolphins.', 'hrc>zula': 'Can you make Monday disappear?', 'zula>hrc': 'I can make you disappear.', 'heki>maestro': 'Water and electricity. Bad idea.', 'maestro>heki': 'Best idea all day.', 'maestro>kremsnita': 'You need a boat for that?', 'kremsnita>maestro': 'You need a wave for that?', 'kud>hrc': 'You are in the paint, sleepy.', 'hrc>kud': 'I play from the bed.', 'baron>zula': 'Not impressed. Where is my watch?', 'zula>baron': 'Which watch?',
+  'perky>alvir': 'Karate is judo with worse manners.', 'alvir>perky': 'And who paid for that mat?', 'alvir>puffer': 'Is that bottle a business expense?', 'puffer>alvir': 'It is medicine.', 'alvir>zula': 'Undeclared rabbits. Again.', 'zula>alvir': 'What rabbits?', 'perky>hrc': 'The bigger they are, the nicer the arc.', 'hrc>perky': 'Will there be a mat? I might stay there.', 'baron>alvir': 'The Schnaps is homemade.', 'alvir>baron': 'That makes it worse.', 'perky>shades': 'We bow in silence here.', 'shades>perky': 'Silence? BLEEEGH.',
 };

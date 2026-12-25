@@ -15,7 +15,7 @@ export class Tape {
     return out.length > 40 ? out : null;
   }
   /** what did it, in words */
-  title() { const q = this.f[this.ko - 1]?.s; if (!q) return ''; const o = pOff(this.who), f0 = formOf(q, this.who), form = FORMS[f0]; if (q[o + P.ST] === ST.ATTACK && q[o + P.MV] >= 0) { const m = moveOf(f0, q[o + P.MV]), k = ['s', 'fs', 'm'].find((k2) => form[k2] === m); if (k) return form.names[k]; return m.lvl === 'l' ? 'From below, the classic' : /kick/.test(m.anim) ? PLAIN.K : m.w > 1 ? 'The big one' : PLAIN.P; } if (q[o + P.ST] === ST.THROWING) return q[o + P.KIND] === 3 ? form.names.m : PLAIN.G; return q[jOff(this.who) + J.ON] ? form.names.s : 'Nobody knows how'; }
+  title() { const q = this.f[this.ko - 1]?.s; if (!q) return ''; const o = pOff(this.who), f0 = formOf(q, this.who), form = FORMS[f0]; if (q[o + P.ST] === ST.ATTACK && q[o + P.MV] >= 0) { const m = moveOf(f0, q[o + P.MV]), k = ['s', 'fs', 'm'].find((k2) => form[k2] === m); if (k) return form.names[k]; return m.lvl === 'l' ? 'From below, the classic' : /kick/.test(m.anim) ? PLAIN.K : m.w > 1 ? 'The big one' : PLAIN.P; } if (q[o + P.ST] === ST.THROWING) { const k = q[o + P.KIND]; return form.m.tie === k && k ? form.names.m : form.fs.bench === k && k ? form.names.fs : PLAIN.G; } return q[jOff(this.who) + J.ON] ? form.names.s : 'Nobody knows how'; }
 }
 
 export class Replay {

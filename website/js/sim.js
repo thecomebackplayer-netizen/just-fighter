@@ -303,8 +303,10 @@ function act(s, i, inp, emit, fighting) {
   }
 }
 
-// throw choreography: 0 ordinary, 1 park bench, 2 mega bench, 3 tied up like a boat
-const THROW_HIT = [34, 46, 80, 100], THROW_END = [48, 60, 96, 122], MOORED = 1080;
+// throw choreography: 0 ordinary, 1 park bench, 2 mega bench, 3 tied up like a boat, 4 over the shoulder, 5 the same with a long flight, 6 under a rubber stamp
+const THROW_HIT = [34, 46, 80, 100, 38, 78, 66], THROW_END = [48, 60, 96, 122, 62, 122, 88], MOORED = 1080;
+// over the shoulder: when the thrower turns round, when the feet leave the ground, how high it goes. It ends on the other side.
+const NEAR = 520, FAR = 820; export const TOSS = { 4: { turn: 8, up: 16, high: 620 }, 5: { turn: 30, up: 38, high: 1350 } };
 export const throwHit = THROW_HIT;
 
 function thrown(s, i, inp, t, emit) {
@@ -320,10 +322,22 @@ function thrown(s, i, inp, t, emit) {
     if (t > 14 && gap > MOORED) s[o + P.X] += Math.min(74, gap - MOORED) * (s[e + P.X] > s[o + P.X] ? 1 : -1);
     else if (t > 14 && gap < MOORED - 20) s[e + P.X] -= Math.min(20, MOORED - gap) * s[e + P.FACE];
   }
+  const q = TOSS[kind]; if (q) {
+    if (t < q.up && s[o + P.Y] > 0) s[o + P.Y] = Math.max(0, s[o + P.Y] - 60);
+    if (t === q.turn) s[e + P.FACE] = -s[e + P.FACE];
+    const d = t < q.turn ? -s[e + P.FACE] : s[e + P.FACE], gap = Math.abs(s[o + P.X] - s[e + P.X]); // d: where the flight will go
+    if (t < q.up) { // pull in close, and with the back to a wall make room for the landing first
+      if (gap > NEAR) s[o + P.X] += Math.min(80, gap - NEAR) * d; else s[o + P.X] -= Math.min(20, NEAR - gap) * d;
+      const out = (s[e + P.X] + FAR * d) * d - WALL; if (out > 0) { const n = -Math.min(64, out) * d; s[e + P.X] += n; s[o + P.X] += n; }
+    } else {
+      const n = THROW_HIT[kind] - q.up, u = Math.min(n, t - q.up); s[o + P.X] = s[e + P.X] + d * (-NEAR + ((NEAR + FAR) * u / n | 0)); s[o + P.Y] = 4 * q.high * u * (n - u) / (n * n) | 0;
+    }
+  }
+  if (kind === 6) { if (s[o + P.Y] > 0) s[o + P.Y] = Math.max(0, s[o + P.Y] - 90); }
   if (t === THROW_HIT[kind]) {
     hurt(s, i, soft(s, o, s[o + P.TDMG]), emit, 2, 700);
     s[G.STOP] = kind ? 12 : 8;
-    setSt(s, o, ST.AIRHIT); s[o + P.JUG] = 9; s[o + P.Y] = 200; s[o + P.VY] = 60; s[o + P.VX] = 62 * s[e + P.FACE];
+    setSt(s, o, ST.AIRHIT); s[o + P.JUG] = 9; s[o + P.Y] = q ? 40 : 200; s[o + P.VY] = q ? 34 : 60; s[o + P.VX] = (q ? 26 : kind === 6 ? 40 : 62) * s[e + P.FACE];
   }
 }
 

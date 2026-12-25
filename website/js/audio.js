@@ -28,6 +28,14 @@ const SFX = {
 };
 /** the noises that belong to one move */
 const VOICE = {
+  /* Perky: a foot over the mat, and a mat that gets hit very hard */
+  footsweep: () => { hiss(500, .22, { v: .35, to: 2600, q: 1.1, t: .14 }); shoutOut(.20, 250, .16); }, sleeve: () => { hiss(700, .05, { v: .4, q: 2, t: .38 }); thud(.38, .8); shoutOut(.40, 190, .34); [.78, .88].forEach((t) => thud(t, .5)); hiss(300, .3, { v: .35, to: 1400, t: .76 }); },
+  shoulder: () => { hiss(600, .10, { v: .3, to: 1200 }); hiss(420, .36, { v: .4, to: 2400, q: 1, t: .24 }); shoutOut(.34, 210, .3); clap(.63, 1); },
+  ippon: () => { [.12, .26, .39].forEach((t, i) => { hiss(700 + i * 150, .07, { v: .3, to: 1300, q: 2, t }); thud(t + .02, .45); }); hiss(420, .30, { v: .45, to: 2600, q: 1, t: .60 }); shoutOut(.60, 200, .42); tone(420, 1100, .38, { type: 'triangle', v: .22, vib: 9, t: .68 }); tone(1100, 220, .34, { type: 'triangle', v: .22, vib: 9, t: 1.0 }); clap(1.30, 1.3); gong(1.42); },
+  /* Alvir: paper, a pocket calculator, and a very heavy stamp */
+  paperwork: () => { for (let i = 0; i < 4; i++) hiss(3000 + i * 500, .05, { v: .26, q: 1.4, t: .06 + i * .07 }); hiss(1500, .25, { v: .28, to: 3800, q: 1.2, t: .26 }); }, chop: () => { shoutOut(.24, 270, .36); hiss(900, .12, { v: .35, to: 3000, q: 1.2, t: .26 }); for (let i = 0; i < 7; i++) { tone(320 - i * 22, 110, .05, { type: 'square', v: .16, t: .33 + i * .018 }); hiss(1500, .04, { v: .35, q: 1, t: .33 + i * .018 }); } for (let i = 0; i < 6; i++) hiss(3200, .06, { v: .10, q: 2, t: .48 + i * .07 }); },
+  audit: () => { [.10, .17, .24, .30, .37, .44].forEach((t, i) => tone([1320, 1480, 1320, 1760, 1480, 1980][i], [1320, 1480, 1320, 1760, 1480, 1980][i], .05, { type: 'square', v: .12, t })); tone(988, 988, .09, { type: 'square', v: .16, t: .56 }); tone(1319, 1319, .22, { type: 'square', v: .16, t: .65 }); tone(1500, 260, .34, { type: 'triangle', v: .26, t: .76 }); },
+  stamped: () => { [0, .167, .334].forEach((t, i) => { tone(120 - i * 12, 34, .20 + i * .12, { v: 1, t }); hiss(260, .12 + i * .06, { v: .6, type: 'lowpass', t }); tone(700, 300, .04, { type: 'square', v: .14, t }); }); tone(233, 233, .16, { type: 'sawtooth', v: .16, t: .42 }); tone(175, 172, .42, { type: 'sawtooth', v: .18, t: .60 }); tone(260, 900, .10, { type: 'triangle', v: .4, t: .87 }); hiss(1200, .06, { v: .3, q: 2, t: .90 }); },
   /* Vujca: a board through the air, water in circles, and first the far roar of something very large */
   throwboard: () => { hiss(700, .5, { v: .32, to: 1900, q: 1.4, t: .24 }); for (let i = 0; i < 4; i++) hiss(1500, .06, { v: .16, q: 2, t: .34 + i * .11 }); },
   threesixty: () => { for (let i = 0; i < 3; i++) { hiss(900, .16, { v: .38, to: 3000, q: .9, t: .20 + i * .15 }); tone(330 + i * 90, 560 + i * 120, .14, { type: 'triangle', v: .16, t: .20 + i * .15 }); } },
@@ -50,6 +58,11 @@ const VOICE = {
   schnaps: () => glug(.7, 4), roar: () => { gargle(.9, 44, .22); tone(90, 38, .9, { type: 'sawtooth', v: .5, vib: 23, t: .22 }); }, train: () => { hiss(260, .5, { v: .5, to: 900 }); [0, .12, .24, .36].forEach((t) => tone(80, 45, .1, { v: .8, t })); },
   boats: () => hiss(2600, .12, { v: .2, q: 2, to: 1200 }), climb: () => { hiss(500, .45, { v: .4, to: 3200, q: 1.2, t: .12 }); },
 };
+/** a short shout from the belly, more vowel than word */
+function shoutOut(t, f, d) { const at = C.currentTime + t, o = C.createOscillator(), g = C.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * .8, at); o.frequency.linearRampToValueAtTime(f * 1.25, at + d * .25); o.frequency.exponentialRampToValueAtTime(f * .7, at + d); env(g, at, .015, .34, d); for (const [a, b, q, v] of [[500, 850, 6, 1], [2100, 1300, 8, .7], [2900, 2600, 9, .3]]) { const w = C.createBiquadFilter(), k = C.createGain(); w.type = 'bandpass'; w.Q.value = q; w.frequency.setValueAtTime(a, at); w.frequency.linearRampToValueAtTime(b, at + d * .5); k.gain.value = v * 2; o.connect(w).connect(k).connect(g); } g.connect(sfxBus); o.start(at); o.stop(at + d + .1); }
+/** a whole back on a mat */
+function clap(t, k) { hiss(900, .09, { v: .8 * k, q: .5, t }); hiss(240, .22, { v: .7 * k, type: 'lowpass', t }); tone(100, 38, .3, { v: k, t }); }
+function gong(t) { for (const [k, a, d] of [[1, 1, 3], [1.48, .6, 2.4], [2.03, .5, 1.8], [2.76, .35, 1.2], [3.9, .2, .8]]) tone(98 * k, 97 * k, d, { v: .34 * a, t, vib: 3 }); hiss(1200, .5, { v: .12, q: .6, t }); }
 /** a church bell: a few tones that do not quite agree */
 function bell(t, v = .5, f = 262) { for (const [k, a, d] of [[.5, .5, 3.2], [1, 1, 2.2], [1.19, .55, 1.6], [1.5, .4, 1.3], [2, .5, 1.0], [2.74, .22, .6]]) tone(f * k, f * k * .998, d, { v: v * a * .6, t }); hiss(2400, .05, { v: v * .3, q: 2, t }); }
 /** a spark that jumps */

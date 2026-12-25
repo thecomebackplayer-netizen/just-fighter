@@ -8,8 +8,8 @@ function pair(lat, jit, loss, seed, every = 1) { // a pretend network with its o
   const mk = (id) => ({ id, onmessage: null, onleave: null, close() {}, send(o) { if (r() < loss) return; q.push({ at: net.now + lat + (r() * jit | 0), to: this.other, from: id, o: JSON.parse(JSON.stringify(o)) }); } }); const a = mk('a'), b = mk('b'); a.other = b; b.other = a; return [a, b, net, every];
 }
 function play(lat, jit, loss, seed, every, skew = 0) {
-  const [ta, tb, net] = pair(lat, jit, loss, seed), A = new Session(ta, { host: true, nick: 'A', fighters: 10 }), B = new Session(tb, { host: false, nick: 'B', fighters: 10 }); clearInterval(A.timer); clearInterval(B.timer);
-  A.choose(seed % 10); B.choose((seed * 5 + 1) % 10); A.lock(); B.lock(); const ai = [createAI(0, 'hard', seed), createAI(1, 'hard', seed + 9)]; let fin = null, stalls = 0, total = 0;
+  const [ta, tb, net] = pair(lat, jit, loss, seed), A = new Session(ta, { host: true, nick: 'A', fighters: 12 }), B = new Session(tb, { host: false, nick: 'B', fighters: 12 }); clearInterval(A.timer); clearInterval(B.timer);
+  A.choose(seed % 12); B.choose((seed * 5 + 1) % 12); A.lock(); B.lock(); const ai = [createAI(0, 'hard', seed), createAI(1, 'hard', seed + 9)]; let fin = null, stalls = 0, total = 0;
   for (let i = 0; i < 40000; i++) { net.run(); [[A, 0], [B, 1]].forEach(([X, k]) => { if (skew && k && i % skew === 0) return; if (X.rb) { total++; if (!X.rb.tick(ai[k](X.rb.s), () => {})) stalls++; } if (i % every === 0) X.pump(); }); if (A.rb?.desync || B.rb?.desync) assert.fail('out of step at ' + A.rb.f); if (A.rb?.finished() && B.rb?.finished()) { fin = [A, B]; break; } }
   assert.ok(fin, 'match finished'); assert.equal(A.rb.s[S.G.WINNER], B.rb.s[S.G.WINNER]); assert.equal(A.rb.s[S.G.W0], B.rb.s[S.G.W0]); assert.ok(A.rb.lastHash > 600); const h = Math.min(A.rb.lastHash, B.rb.lastHash); assert.equal(A.rb.hashes.get(h), B.rb.hashes.get(h)); return { stalls: stalls / total, rew: A.rb.maxRewind };
 }
@@ -26,5 +26,5 @@ test('junk from the other side is dropped', () => {
   for (const bad of [null, 1, 'x', [], {}, { ...ok, v: 1 }, { ...ok, c: 99 }, { ...ok, c: 1.5 }, { ...ok, n: '1' }, { ...ok, f: 1 }, { ...ok, f: 1, b: 0, a: 0, d: 0, i: 'zz' }, { ...ok, f: 1, b: 0, a: 0, d: 0, i: '<b' }, { ...ok, f: 1, b: -1, a: 0, d: 0, i: '' }, { ...ok, f: 1, b: 0, a: 0, d: 0, i: '0'.repeat(9000) }, { ...ok, f: NaN }]) assert.equal(parse(bad, 6), null, JSON.stringify(bad)?.slice(0, 80));
   assert.equal(cleanNick('<img src=x onerror=1>'), 'img srcx onerr'); assert.equal(cleanNick('Čedo Šmit'), 'Čedo Šmit'); assert.equal(cleanNick({ a: 1 }), '');
 });
-test('a third person cannot take over a seat', () => { const [ta] = pair(0, 0, 0, 1), A = new Session(ta, { host: true, nick: 'A', fighters: 10 }); clearInterval(A.timer); const m = (k, n) => ({ v: PROTO, n, s: 5, k, h: 0, c: 1, r: 0, m: 0 }); A.hear('b', m('Bo', 1)); A.hear('c', m('Cy', 9)); assert.equal(A.them.nick, 'Bo'); assert.equal(A.peer, 'b'); });
+test('a third person cannot take over a seat', () => { const [ta] = pair(0, 0, 0, 1), A = new Session(ta, { host: true, nick: 'A', fighters: 12 }); clearInterval(A.timer); const m = (k, n) => ({ v: PROTO, n, s: 5, k, h: 0, c: 1, r: 0, m: 0 }); A.hear('b', m('Bo', 1)); A.hear('c', m('Cy', 9)); assert.equal(A.them.nick, 'Bo'); assert.equal(A.peer, 'b'); });
 test('codes', () => { for (let i = 0; i < 500; i++) { const c = newCode(); assert.equal(cleanCode(c), c); assert.equal(cleanCode(' ' + c.toLowerCase() + '-'), c); } });
