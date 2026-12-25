@@ -100,3 +100,6 @@ claude-share{--claude-color:var(--bulb);--claude-background:var(--night2);--clau
 @keyframes shout{0%{opacity:0;transform:scale(.5)}7%{opacity:1;transform:scale(1.12)}12%,88%{opacity:1;transform:none}100%{opacity:0;transform:none}}
 #poster img.wide{aspect-ratio:5/4;height:auto;width:min(56cqw,104cqh);margin-left:24px;object-fit:contain}
 #b-gang{position:absolute;left:calc(68px + var(--sl));top:calc(12px + var(--st));min-height:46px;padding:0 16px;font-size:15px}
+
+#b-wide{position:absolute;left:calc(20px + var(--sl));top:calc(14px + var(--st));background:rgba(13,20,64,.82);box-shadow:none}
+#wide ol{margin:0;padding-left:26px;display:grid;gap:10px;font-size:17px;width:min(600px,100%)}#wide p{width:min(600px,100%);font-size:15px;color:var(--sky)}

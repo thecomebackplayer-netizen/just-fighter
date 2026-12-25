@@ -9,7 +9,7 @@ A funny 3D anime fighting game for phones held sideways, set in Samobor: the par
 Phones cannot start the game straight from the files, a browser needs to get it from a web address.
 
 - **On a computer:** install [Node.js](https://nodejs.org), open a terminal in this folder, run `npm install` once and then `npm start`. Open the address it prints.
-- **On phones:** put the contents of the folder `website/` on any web host that uses https (Netlify, Cloudflare Pages and similar have free plans). Anybody with that address can play, no account needed. **Play a friend** makes an invite link.
+- **On phones:** put the contents of the folder `website/` on any web host that uses https (Netlify, Cloudflare Pages and similar have free plans). Anybody with that address can play, no account needed. **Play a friend** makes an invite link. Two phones on mobile data sometimes cannot reach each other directly; a relay server (TURN) of your own in `tools/web/relay.json` solves that.
 
 Two phones connect directly to each other. A public server (PeerJS) only introduces them, so the two players' phones can see each other's internet address.
 
