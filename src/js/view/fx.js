@@ -1,7 +1,7 @@
 // Confetti, stars, cream, comic words and the props that fly about.
 import * as THREE from '../../vendor/three.js';
 import { benchMat, parkMat, benchBatch, Batch, M, boxG, cylG, sphG, rod, cv } from './arena.js'; import { gear } from './acts.js';
-import { dojoGear } from './dojo.js';
+import { dojoGear } from './dojo.js'; import { garageGear } from './garage.js';
 
 const MAX = 420, CELL = 4; // 4x4 atlas
 const T = { star: 0, ring: 1, puff: 2, confetti: 3, cream: 4, note: 5, note2: 6, feather: 7, spark: 8, glow: 9, flare: 10, burst: 11, drop: 12, line: 13, heart: 14, zig: 15 };
@@ -130,7 +130,7 @@ export class Fx {
     this.santa = [0, 1, 2, 3, 4].map(() => mk(santa));
     this.held = { krafna: two(krafna), hat: two(hat), ball: [basket(), basket()], whisky: two(whisky), cap: two(cap), hoop: two(hoop), bollard: two(bollard), boat: two(boat), bottle: two(bottle), mic: two(mic), screen: [screen(), screen()], phone: [0, 1].map(() => mk((B) => { B.add(boxG, '#15161b', M(0, 0, 0, 0, .10, .19, .014)); B.add(boxG, '#7fd0ff', M(0, 0, -.008, 0, .086, .165, .002)); B.add(sphG, '#444', M(.03, .07, .008, 0, .012, .012, .006)); })) };
     this.rope = [0, 1].map(() => this.cord(46, .020)); this.coil = [0, 1].map(() => this.cord(132, .0205)); // the line that runs, and the turns around whoever is tied up
-    this.T = T; gear(this, mk, two, M, { boxG, sphG, cylG }); dojoGear(this, mk, two, M, { boxG, sphG, cylG }); // surfboards and lightning
+    this.T = T; gear(this, mk, two, M, { boxG, sphG, cylG }); dojoGear(this, mk, two, M, { boxG, sphG, cylG }); garageGear(this, mk, two, M, { boxG, sphG, cylG }); // surfboards and lightning
     this.bench = [0, 1].map(() => { const m = benchBatch().mesh(benchMat()); m.castShadow = true; m.visible = false; S.add(m); return m; });
     this.glowTex = cv(64, 64, (c) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(.3, 'rgba(255,255,255,.6)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
     const beamT = cv(256, 64, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); [['0', 'rgba(255,60,90,0)'], ['.12', 'rgba(255,70,80,.55)'], ['.24', 'rgba(255,170,40,.8)'], ['.38', 'rgba(255,240,150,1)'], ['.5', '#ffffff'], ['.62', 'rgba(255,250,190,1)'], ['.76', 'rgba(110,230,160,.8)'], ['.88', 'rgba(70,150,255,.55)'], ['1', 'rgba(90,60,255,0)']].forEach(([p, k]) => g.addColorStop(+p, k)); c.fillStyle = g; c.fillRect(0, 0, w, h); });

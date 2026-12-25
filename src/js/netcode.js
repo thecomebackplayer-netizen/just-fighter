@@ -2,7 +2,7 @@
 // If the friend's presses arrive late we guess, then quietly rewind and replay when the truth arrives.
 import * as S from './sim.js';
 
-export const PROTO = 8;
+export const PROTO = 9;
 const DELAY = 2, MAX_AHEAD = 14, KEEP = 128, HASH_EVERY = 30;
 
 export class Rollback {

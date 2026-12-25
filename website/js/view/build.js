@@ -7,6 +7,7 @@ const BODY = {
   baron: { leg: 1.10, sh: 1.15, chest: [1.12, 1.08], ua: 1.16, fa: 1.16, hand: 1.12, neck: 1.16 },
   heki: { leg: 1.09, sh: 1.10 }, hrc: { leg: 1.03, sh: 1.12, chest: [1.10, 1.10], waist: [1.06, 1.10], hips: [1.02, 1.03], ua: 1.16, fa: 1.12, neck: 1.18, th: 1.06, sn: 1.04 },
   kud: { leg: 1.09, sh: 1.07, chest: [1.04, 1.03], ua: 1.04, fa: 1.08 }, zula: { leg: 1.10, sh: 1.07, chest: [1.03, 1.03], ua: 1.05, fa: 1.07 },
+  maho: { leg: 1.08, sh: 1.10, chest: [1.06, 1.05], waist: [1.0, 1.02], ua: 1.10, fa: 1.10, neck: 1.12 },
   alvir: { leg: 1.05, sh: 1.14, chest: [1.12, 1.10], waist: [1.10, 1.16], hips: [1.04, 1.05], ua: 1.18, fa: 1.16, hand: 1.12, neck: 1.20, th: 1.07, sn: 1.04 }, perky: { leg: 1.09, sh: 1.10, chest: [1.07, 1.06], waist: [.98, .99], ua: 1.10, fa: 1.12, neck: 1.14 },
   kremsnita: { leg: 1.08, sh: 1.14, chest: [1.13, 1.10], waist: [.95, .97], ua: 1.22, fa: 1.20, hand: 1.14, neck: 1.18, th: 1.05, sn: 1.05 },
 };

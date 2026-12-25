@@ -237,7 +237,7 @@ function act(s, i, inp, emit, fighting) {
       if (!fighting) { if (st !== ST.IDLE) setSt(s, o, ST.IDLE); s[o + P.VX] = 0; return; }
       if (buffered) {
         const k = pick(s, i);
-        if (k && !(k === 's' && ch.s.proj && projBusy(s, i))) { startMove(s, i, k, emit); return; }
+        if (k && !((k === 's' || k === 'fs') && ch[k].proj && projBusy(s, i))) { startMove(s, i, k, emit); return; }
         if (!k) s[o + P.BAGE] = 99;
       }
       if (inp & B.U) { setSt(s, o, ST.SQUAT); s[o + P.KIND] = inp & fwd ? 1 : inp & back ? -1 : 0; s[o + P.VX] = 0; return; }
@@ -268,7 +268,7 @@ function act(s, i, inp, emit, fighting) {
     case ST.DASHF: case ST.DASHB: {
       const n = st === ST.DASHF ? 14 : 16, dir = st === ST.DASHF ? 1 : -1;
       s[o + P.VX] = (ch.dashV * (n + 4 - t) / n | 0) * dir * s[o + P.FACE];
-      if (st === ST.DASHF && t > 4 && buffered) { const k = pick(s, i); if (k && !(k === 's' && ch.s.proj && projBusy(s, i))) { startMove(s, i, k, emit); return; } }
+      if (st === ST.DASHF && t > 4 && buffered) { const k = pick(s, i); if (k && !((k === 's' || k === 'fs') && ch[k].proj && projBusy(s, i))) { startMove(s, i, k, emit); return; } }
       if (t >= n) { setSt(s, o, ST.IDLE); s[o + P.VX] = 0; if (st === ST.DASHF && inp & fwd) s[o + P.FWDT] = 30; }
       return;
     }
@@ -277,12 +277,13 @@ function act(s, i, inp, emit, fighting) {
       if (!m.air) s[o + P.VX] = t <= m.su + m.ac - 1 && m.adv ? m.adv * s[o + P.FACE] : 0;
       // slow a multi-hit rush once it connects, so the hits stay together
       if (m.multi && s[o + P.CONTACT] && !m.air && m.adv > 40) s[o + P.VX] = 40 * s[o + P.FACE];
+      if (m.halt && s[o + P.CONTACT] && t < m.su + m.ac) s[o + P.T] = m.su + m.ac; // a guard stops the car
       if (m.proj && t === m.su) spawn(s, i, m, emit);
       if (m.rage && t >= m.su) { setSt(s, o, ST.IDLE); s[o + P.MV] = -1; s[G.R0 + i] = RAGE; emit && emit('dado', i, s[o + P.X], 1300, 0); return; }
       if (!m.air && fighting) {
         if (s[o + P.BAGE] < 18 && s[o + P.CONTACT] && m.cancel && s[o + P.BBTN] & (B.S | B.M)) {
           const k = pick(s, i);
-          if (k && !(k === 's' && ch.s.proj && projBusy(s, i))) { startMove(s, i, k, emit); return; }
+          if (k && !((k === 's' || k === 'fs') && ch[k].proj && projBusy(s, i))) { startMove(s, i, k, emit); return; }
         }
         if (m.next && s[o + P.BAGE] < 18 && t >= m.su + m.ac && t <= m.su + m.ac + 9) {
           const k = s[o + P.BBTN] & B.P ? m.next.P : s[o + P.BBTN] & B.K ? m.next.K : null;
@@ -308,8 +309,8 @@ function act(s, i, inp, emit, fighting) {
   }
 }
 
-// throw choreography: 0 ordinary, 1 park bench, 2 mega bench, 3 tied up like a boat, 4 pulled in with a rubber band and over the shoulder, 5 lifted like a barbell, 6 three rounds of viljamovka, 7 made you look
-const THROW_HIT = [34, 46, 80, 100, 58, 106, 98, 34], THROW_END = [48, 60, 96, 122, 82, 142, 126, 62], MOORED = 1080;
+// throw choreography: 0 ordinary, 1 park bench, 2 mega bench, 3 tied up like a boat, 4 pulled in with a rubber band and over the shoulder, 5 lifted like a barbell, 6 three rounds of viljamovka, 7 made you look, 8 a ride on the bonnet
+const THROW_HIT = [34, 46, 80, 100, 58, 106, 98, 34, 84], THROW_END = [48, 60, 96, 122, 82, 142, 126, 62, 132], MOORED = 1080;
 // over the shoulder: when the thrower turns round, when the feet leave the ground, how high it goes. It ends on the other side.
 const NEAR = 520, FAR = 820; export const TOSS = { 4: { turn: 28, up: 36, high: 620 } };
 // the barbell: hands under at `up`, overhead at `set`, one count every 16 frames, `last` is the slow one, and at `drop` it comes down on the other side of the mat
@@ -321,6 +322,8 @@ export function liftY(t) {
   const u = Math.min(12, t - q.drop); return (q.low + q.more) * (144 - u * u) / 144 | 0;
 }
 export const throwHit = THROW_HIT;
+// the ride: how far in front of the driver the passenger lies, how high the bonnet is, and when somebody finds the brake
+export const RIDE = { front: 880, high: 330, brake: 70, room: 1500 };
 
 function thrown(s, i, inp, t, emit) {
   const o = pOff(i), e = pOff(1 - i), kind = s[o + P.KIND];
@@ -364,10 +367,16 @@ function thrown(s, i, inp, t, emit) {
     const d = s[e + P.FACE], gap = Math.abs(s[o + P.X] - s[e + P.X]); if (s[o + P.Y] > 0) s[o + P.Y] = Math.max(0, s[o + P.Y] - 90);
     if (gap > 970) s[o + P.X] -= Math.min(40, gap - 970) * d; else if (gap < 950) s[e + P.X] -= Math.min(20, 950 - gap) * d;
   }
+  if (kind === 8) { // on the bonnet. The car keeps going until the brake, or until the park ends
+    const d = s[e + P.FACE], q = RIDE, v = t < 6 ? 60 : t < q.brake ? 46 + (t % 24 < 12 ? 14 : 0) : t < q.brake + 10 ? 30 : 0;
+    const left = WALL - q.room - s[e + P.X] * d; if (left > 0) s[e + P.X] += Math.min(v, left) * d;
+    const want = s[e + P.X] + q.front * d, off = want - s[o + P.X]; s[o + P.X] += Math.max(-130, Math.min(130, off));
+    if (t < THROW_HIT[8]) s[o + P.Y] = s[o + P.Y] > q.high ? Math.max(q.high, s[o + P.Y] - 90) : Math.min(q.high, s[o + P.Y] + 110);
+  }
   if (t === THROW_HIT[kind]) {
     hurt(s, i, soft(s, o, s[o + P.TDMG]), emit, 2, kind > 5 ? 1550 : 700); if (kind === 6) s[D0 + i] = DRUNK;
     s[G.STOP] = kind ? 12 : 8;
-    setSt(s, o, ST.AIRHIT); s[o + P.JUG] = 9; s[o + P.Y] = q || kind === 5 ? 40 : 200; s[o + P.VY] = q || kind === 5 ? 34 : kind === 7 ? 96 : 60; s[o + P.VX] = (q || kind === 5 ? 26 : kind === 6 ? 24 : kind === 7 ? 34 : 62) * s[e + P.FACE];
+    setSt(s, o, ST.AIRHIT); s[o + P.JUG] = 9; s[o + P.Y] = q || kind === 5 ? 40 : kind === 8 ? RIDE.high : 200; s[o + P.VY] = q || kind === 5 ? 34 : kind === 7 ? 96 : kind === 8 ? 84 : 60; s[o + P.VX] = (q || kind === 5 ? 26 : kind === 6 ? 24 : kind === 7 ? 34 : kind === 8 ? 88 : 62) * s[e + P.FACE];
   }
 }
 
@@ -375,14 +384,18 @@ function spawn(s, i, m, emit) {
   const o = pOff(i), e = pOff(1 - i), q = jOff(i), d = PROJ[m.proj], face = s[o + P.FACE];
   s[q + J.ON] = 1; s[q + J.K] = PROJ_ID.indexOf(m.proj);
   s[q + J.X] = Math.max(-WALL - 1400, Math.min(WALL + 1400, s[o + P.X] + d.x * face)); s[q + J.Y] = d.y;
-  s[q + J.VX] = d.vx * face; s[q + J.VY] = d.vy; s[q + J.T] = 0; s[q + J.HITS] = d.hits; s[q + J.CD] = 0; s[q + J.FACE] = face;
+  s[q + J.VX] = d.aim ? aimAt(s, i, d.aim, face) : d.vx * face; s[q + J.VY] = d.vy; s[q + J.T] = 0; s[q + J.HITS] = d.hits; s[q + J.CD] = 0; s[q + J.FACE] = face;
   emit && emit('shoot', i, s[q + J.X], s[q + J.Y], s[q + J.K]);
 }
+
+/** the speed that brings a high ball down on the other one in n frames. It only ever flies forward */
+function aimAt(s, i, n, face) { return Math.max(8, Math.min(92, (s[pOff(1 - i) + P.X] - s[jOff(i) + J.X]) * face / n | 0)) * face; }
 
 function moveProj(s, i, emit) {
   const q = jOff(i); if (!s[q]) return;
   const d = PROJ[PROJ_ID[s[q + J.K]]];
   s[q + J.T]++; if (s[q + J.CD] > 0) s[q + J.CD]--;
+  if (d.aim && s[q + J.T] === d.aim >> 1) s[q + J.VX] = aimAt(s, i, d.aim - s[q + J.T], s[q + J.FACE]);
   s[q + J.VX] += d.acc * s[q + J.FACE]; s[q + J.VY] -= d.g;
   s[q + J.X] += s[q + J.VX]; s[q + J.Y] += s[q + J.VY];
   const gone = s[q + J.T] > d.life || Math.abs(s[q + J.X]) > WALL + 1500;
@@ -497,7 +510,7 @@ function resolve(s, inp, emit) {
     if (Math.abs(s[q + J.X] - s[e + P.X]) > d.r + 230) continue;
     const juggled = s[e + P.ST] === ST.AIRHIT, eb = s[e + P.Y] + (juggled ? 0 : s[e + P.Y] > 0 ? 250 : 0);
     if (s[q + J.Y] + d.h < eb || s[q + J.Y] - d.h > eb + (juggled ? 900 : hurtTop(s, e))) continue;
-    const m = moveOf(formOf(s, i), MOVE_ID[d.mega ? 'm' : 's']);
+    const m = moveOf(formOf(s, i), MOVE_ID[d.mega ? 'm' : d.fs ? 'fs' : 's']);
     s[q + J.HITS]--; s[q + J.CD] = d.gap;
     land(s, i, m, inp, emit, true, d.kdLast && s[q + J.HITS] === 0, s[q + J.X], s[q + J.Y]);
     if (s[q + J.HITS] <= 0) { emit && emit('splat', i, s[q + J.X], s[q + J.Y], s[q + J.K]); s[q] = 0; }

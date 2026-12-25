@@ -6,7 +6,8 @@
 //   su startup, ac active, rc recovery, dmg damage, hs hitstun, bs blockstun, kb pushback
 //   y0..y1 height of the hit (a crouching fighter is 1150 tall, a standing one 1750)
 //   lvl: h high, m mid (beats crouch-block), l low (beats stand-block), t throw, p none
-//   bench: which throw scene a grab starts, tie: which one a clean hit starts (3 rope, 4 rubber band and over the shoulder, 5 barbell, 6 viljamovka, 7 made you look), bounce: a ball that comes up again
+//   bench: which throw scene a grab starts, tie: which one a clean hit starts (3 rope, 4 rubber band and over the shoulder, 5 barbell, 6 viljamovka, 7 made you look, 8 on the bonnet), bounce: a ball that comes up again
+//   aim: the ball comes down where the other one stands, after this many frames (halfway it looks again), halt: a guard stops the rush, fs: a projectile of the forward special
 //   rage: turns Damir into Dado, armor: hits it shrugs off, invul: frames nothing can touch it
 //   adv forward speed during startup+active, multi/gap repeated hits, launch upward speed
 
@@ -183,6 +184,19 @@ export const ROSTER = [
     fs: { su: 19, ac: 4, rc: 28, dmg: 126, hs: 28, bs: 12, kb: 60, rng: 1060, y0: 400, y1: 1900, lvl: 'm', adv: 36, kd: 1, armor: 1, anim: 'chop', w: 2, sp: 1 },
     m:  { su: 15, ac: 5, rc: 36, dmg: 285, hs: 50, bs: 24, kb: 40, rng: 1000, y0: 500, y1: 1700, lvl: 'm', adv: 82, armor: 2, tie: 6, anim: 'viljamovka', w: 2, sp: 1, mega: 1 },
   }),
+  F({
+    id: 'maho', name: 'Maho', short: 'MAHO',
+    tag: 'Drives electric. Sleeps never. One more game.',
+    quote: 'Good game. And next time I take a taxi.',
+    hello: ['Sorry I am late. The car was charging.', 'One more game. Then I sleep.'],
+    color: '#9be33c', stats: { Speed: 3, Power: 3, Reach: 5, Tricks: 5 },
+    hp: 1890, walkF: 30, walkB: 25, dashV: 86, dmgPct: 106,
+    names: { s: 'One more game', fs: 'Step-back three', m: 'One for the road' },
+    about: { s: 'It is 3 a.m. and he draws the one card he needed. It has wings.', fs: 'One step back, a high arc, and it comes down on your head.', m: 'One sip, one silent car, one loud airbag. Do not try it at home.' },
+    s:  { su: 18, ac: 1, rc: 25, dmg: 88, hs: 23, bs: 16, kb: 38, lvl: 'm', proj: 'dragon', anim: 'topdeck', w: 1, sp: 1 },
+    fs: { su: 17, ac: 1, rc: 20, dmg: 104, hs: 27, bs: 15, kb: 26, lvl: 'm', adv: -26, proj: 'three', anim: 'stepback', w: 1, sp: 1 },
+    m:  { su: 14, ac: 30, rc: 36, dmg: 300, hs: 50, bs: 24, kb: 60, rng: 980, y0: 0, y1: 1500, lvl: 'm', adv: 102, armor: 2, halt: 1, tie: 8, anim: 'joyride', w: 2, sp: 1, mega: 1 },
+  }),
 ];
 
 /** What a bottle of Schnaps does to Damir. Lasts RAGE frames; he never blocks worse, he only hits harder, walks faster and shrugs off one hit when he swings big. */
@@ -206,6 +220,8 @@ export const PROJ = {
   ball:    { x: 560, y: 1050, vx: 90, vy: -44, g: 4, acc: 0,  r: 170, h: 260, life: 130, hits: 1, gap: 0, bounce: 62 },
   cards:   { x: 560, y: 1230, vx: 90, vy: 0,   g: 0, acc: 0,  r: 220, h: 180, life: 120, hits: 3, gap: 5 },
   rabbits: { x: -1700, y: 500, vx: 84, vy: 0,  g: 0, acc: 0,  r: 800, h: 800, life: 150, hits: 7, gap: 8, kdLast: 1, mega: 1 },
+  dragon:  { x: 620, y: 1260, vx: 78, vy: 0,   g: 0, acc: 0,  r: 230, h: 200, life: 130, hits: 1, gap: 0 },
+  three:   { x: 260, y: 1980, vx: 0,  vy: 84,  g: 5, acc: 0,  r: 240, h: 170, life: 100, hits: 1, gap: 0, aim: 34, fs: 1 },
   papers:  { x: 540, y: 1180, vx: 82, vy: 0,   g: 0, acc: 0,  r: 210, h: 200, life: 130, hits: 2, gap: 8 },
 };
 export const PROJ_ID = Object.keys(PROJ);
@@ -221,4 +237,5 @@ export const RIVALS = {
   'puffer>baron': 'Jameson or Schnaps?', 'baron>puffer': 'Schnaps. Always Schnaps.', 'zip>puffer': 'I drink vodka. We are not the same.', 'puffer>zip': 'Your bottle has no harp on it.', 'kud>kremsnita': 'Nets, ropes, what is the difference?', 'kremsnita>kud': 'Mine come with a boat.', 'heki>zip': 'That zip conducts, you know.', 'zip>heki': 'The belly is insulated.',
   'maestro>shades': 'You scare the dolphins, man.', 'shades>maestro': 'BLEEEGH. That was for the dolphins.', 'hrc>zula': 'Can you make Monday disappear?', 'zula>hrc': 'I can make you disappear.', 'heki>maestro': 'Water and electricity. Bad idea.', 'maestro>heki': 'Best idea all day.', 'maestro>kremsnita': 'You need a boat for that?', 'kremsnita>maestro': 'You need a wave for that?', 'kud>hrc': 'You are in the paint, sleepy.', 'hrc>kud': 'I play from the bed.', 'baron>zula': 'Not impressed. Where is my watch?', 'zula>baron': 'Which watch?',
   'perky>alvir': 'Karate is judo with worse manners.', 'alvir>perky': 'And who paid for that mat?', 'alvir>puffer': 'Is that bottle a business expense?', 'puffer>alvir': 'It is medicine.', 'alvir>zula': 'Undeclared rabbits. Again.', 'zula>alvir': 'What rabbits?', 'perky>hrc': 'The bigger they are, the nicer the arc.', 'hrc>perky': 'Will there be a mat? I might stay there.', 'baron>alvir': 'The Schnaps is homemade.', 'alvir>baron': 'Mine has a pear in it.', 'perky>shades': 'We bow in silence here.', 'shades>perky': 'Silence? BLEEEGH.', 'perky>zip': 'Nice belly. Want to borrow a dumbbell?', 'zip>perky': 'It is a keg. I do not need a six-pack.', 'perky>kremsnita': 'Upper body day, every day?', 'kremsnita>perky': 'You have a gym at home? I am the gym.',
+  'maho>heki': 'Do you have a charger?', 'heki>maho': 'Three phases. Do not lick it.', 'maho>kud': 'I only shoot threes.', 'kud>maho': 'Then who gets the rebound?', 'maho>alvir': 'The car is a company car.', 'alvir>maho': 'And which company is that?', 'maho>baron': 'I am driving. Just the one.', 'baron>maho': 'Give me the keys.', 'maho>zula': 'I also have a deck.', 'zula>maho': 'Mine has real rabbits.', 'maho>hrc': 'Went to bed at five.', 'hrc>maho': 'I got up at five. In the afternoon.', 'maho>zip': 'You need a lift?', 'zip>maho': 'I would rather run. Like this.',
 };
