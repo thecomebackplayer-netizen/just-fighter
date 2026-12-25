@@ -16,7 +16,8 @@ export const PN = 32, P0 = 16;
 export const J = { ON: 0, K: 1, X: 2, Y: 3, VX: 4, VY: 5, T: 6, HITS: 7, CD: 8, FACE: 9 };
 export const JN = 10, J0 = P0 + PN * 2, SLOTS = 2;
 export const N0 = J0 + JN * SLOTS, N = { ON: 0, KIND: 1, X: 2, Y: 3, T: 4 }; // the snack that floats down: 0 a cream cake, 1 a bottle
-export const SIZE = N0 + 5;
+export const D0 = N0 + 5, DRUNK = 420; // frames left of the viljamovka, one number for each player
+export const SIZE = D0 + 2;
 
 export const WALL = 5200, HP_SCALE = 1, METER_MAX = 1000, ROUND_FRAMES = 60 * 60, WINS = 2;
 const STALE = [100, 90, 70, 50, 38];
@@ -160,12 +161,12 @@ function snack(s, emit) {
     if (!SNACK_AT.includes(s[G.CLOCK])) return; const x = Math.max(-4200, Math.min(4200, (s[pOff(0)] + s[pOff(1)]) / 2 | 0));
     s[N0] = 1; s[N0 + N.KIND] = (s[G.ROUND] + (s[G.CLOCK] < 2000 ? 1 : 0)) & 1; s[N0 + N.X] = x; s[N0 + N.Y] = 3600; s[N0 + N.T] = 0; emit && emit('snack', -1, x, 3600, s[N0 + N.KIND]); return;
   }
-  const t = ++s[N0 + N.T], y = s[N0 + N.Y] = Math.max(0, s[N0 + N.Y] - 16); if (t > 720) { s.fill(0, N0); return; }
+  const t = ++s[N0 + N.T], y = s[N0 + N.Y] = Math.max(0, s[N0 + N.Y] - 16); if (t > 720) { s.fill(0, N0, D0); return; }
   const d = [0, 1].map((i) => { const o = pOff(i), q = Math.abs(s[o] - s[N0 + N.X]); return HUNGRY.includes(s[o + P.ST]) && q < 430 && y < s[o + P.Y] + 1650 && y + 300 > s[o + P.Y] ? q : 1e6; });
   if (d[0] === d[1] && (d[0] === 1e6 || s[pOff(0) + P.HP] === s[pOff(1) + P.HP])) return;
   const i = d[0] === d[1] ? (s[pOff(0) + P.HP] < s[pOff(1) + P.HP] ? 0 : 1) : d[0] < d[1] ? 0 : 1, o = pOff(i), k = s[N0 + N.KIND];
   if (k) s[o + P.METER] = Math.min(METER_MAX, s[o + P.METER] + 450); else s[o + P.HP] = Math.min(ROSTER[s[G.C0 + i]].hp, s[o + P.HP] + 170);
-  emit && emit('munch', i, s[N0 + N.X], y, k); s.fill(0, N0);
+  emit && emit('munch', i, s[N0 + N.X], y, k); s.fill(0, N0, D0);
 }
 
 function endRound(s, h0, h1, emit) {
@@ -219,6 +220,9 @@ function act(s, i, inp, emit, fighting) {
   // the Schnaps wears off, but never in the middle of a swing
   if (s[G.R0 + i] > 1) s[G.R0 + i]--; else if (s[G.R0 + i] === 1 && st !== ST.ATTACK && st !== ST.THROWING) { s[G.R0 + i] = 0; emit && emit('sober', i, s[o + P.X], 1200, 0); }
 
+  // viljamovka: the ground moves. Everything still works, only not quite where you wanted it
+  let sway = 0; if (s[D0 + i] > 0 && st !== ST.THROWN) { const q = --s[D0 + i]; sway = (q % 84 < 42 ? 1 : -1) * 15; if (fighting && q % 105 === 60) emit && emit('hic', i, s[o + P.X], 1700, 0); }
+
   if (free(st) || st === ST.LAND) {
     // turn to face
     const d = s[e + P.X] - s[o + P.X];
@@ -252,6 +256,7 @@ function act(s, i, inp, emit, fighting) {
         if (st !== ST.IDLE) setSt(s, o, ST.IDLE);
         if (inp & back) { s[o + P.VX] = -ch.walkB * s[o + P.FACE]; s[o + P.WALK] = -1; } else s[o + P.VX] = 0;
       }
+      if (sway) s[o + P.VX] = (s[o + P.VX] * 8 / 10 | 0) + sway;
       return;
     }
     case ST.SQUAT:
@@ -303,10 +308,18 @@ function act(s, i, inp, emit, fighting) {
   }
 }
 
-// throw choreography: 0 ordinary, 1 park bench, 2 mega bench, 3 tied up like a boat, 4 over the shoulder, 5 the same with a long flight, 6 under a rubber stamp
-const THROW_HIT = [34, 46, 80, 100, 38, 78, 66], THROW_END = [48, 60, 96, 122, 62, 122, 88], MOORED = 1080;
+// throw choreography: 0 ordinary, 1 park bench, 2 mega bench, 3 tied up like a boat, 4 pulled in with a rubber band and over the shoulder, 5 lifted like a barbell, 6 three rounds of viljamovka, 7 made you look
+const THROW_HIT = [34, 46, 80, 100, 58, 106, 98, 34], THROW_END = [48, 60, 96, 122, 82, 142, 126, 62], MOORED = 1080;
 // over the shoulder: when the thrower turns round, when the feet leave the ground, how high it goes. It ends on the other side.
-const NEAR = 520, FAR = 820; export const TOSS = { 4: { turn: 8, up: 16, high: 620 }, 5: { turn: 30, up: 38, high: 1350 } };
+const NEAR = 520, FAR = 820; export const TOSS = { 4: { turn: 28, up: 36, high: 620 } };
+// the barbell: hands under at `up`, overhead at `set`, one count every 16 frames, `last` is the slow one, and at `drop` it comes down on the other side of the mat
+export const LIFT = { up: 12, set: 24, last: 72, drop: 94, low: 850, more: 420 };
+export function liftY(t) {
+  const q = LIFT; if (t < q.up) return 0; if (t < q.set) return q.low * (t - q.up) / (q.set - q.up) | 0;
+  if (t < q.last) { const k = (t - q.set) % 16; return q.low + (q.more * 4 * k * (16 - k) / 256 | 0); }
+  if (t < q.drop) return q.low + q.more * Math.min(16, t - q.last) / 16 | 0;
+  const u = Math.min(12, t - q.drop); return (q.low + q.more) * (144 - u * u) / 144 | 0;
+}
 export const throwHit = THROW_HIT;
 
 function thrown(s, i, inp, t, emit) {
@@ -327,17 +340,34 @@ function thrown(s, i, inp, t, emit) {
     if (t === q.turn) s[e + P.FACE] = -s[e + P.FACE];
     const d = t < q.turn ? -s[e + P.FACE] : s[e + P.FACE], gap = Math.abs(s[o + P.X] - s[e + P.X]); // d: where the flight will go
     if (t < q.up) { // pull in close, and with the back to a wall make room for the landing first
-      if (gap > NEAR) s[o + P.X] += Math.min(80, gap - NEAR) * d; else s[o + P.X] -= Math.min(20, NEAR - gap) * d;
+      if (gap > NEAR) s[o + P.X] += t < 5 ? 0 : Math.min(110, gap - NEAR) * d; else s[o + P.X] -= Math.min(20, NEAR - gap) * d;
       const out = (s[e + P.X] + FAR * d) * d - WALL; if (out > 0) { const n = -Math.min(64, out) * d; s[e + P.X] += n; s[o + P.X] += n; }
     } else {
       const n = THROW_HIT[kind] - q.up, u = Math.min(n, t - q.up); s[o + P.X] = s[e + P.X] + d * (-NEAR + ((NEAR + FAR) * u / n | 0)); s[o + P.Y] = 4 * q.high * u * (n - u) / (n * n) | 0;
     }
   }
-  if (kind === 6) { if (s[o + P.Y] > 0) s[o + P.Y] = Math.max(0, s[o + P.Y] - 90); }
+  if (kind === 5) {
+    const d = s[e + P.FACE], gap = Math.abs(s[o + P.X] - s[e + P.X]);
+    if (t < LIFT.up) {
+      if (s[o + P.Y] > 0) s[o + P.Y] = Math.max(0, s[o + P.Y] - 110);
+      if (gap > NEAR) s[o + P.X] -= Math.min(110, gap - NEAR) * d; else s[o + P.X] += Math.min(20, NEAR - gap) * d;
+    } else {
+      s[o + P.Y] = liftY(t); s[o + P.X] = s[e + P.X] + d * (t < LIFT.set ? NEAR * (LIFT.set - t) / (LIFT.set - LIFT.up) | 0 : t < LIFT.drop ? 0 : FAR * Math.min(12, t - LIFT.drop) / 12 | 0);
+    }
+    const out = (s[e + P.X] + FAR * d) * d - WALL; if (out > 0) { const n = -Math.min(64, out) * d; s[e + P.X] += n; s[o + P.X] += n; }
+  }
+  if (kind === 7) { // close enough for a finger, and then for the fist
+    const d = s[e + P.FACE], gap = Math.abs(s[o + P.X] - s[e + P.X]); if (s[o + P.Y] > 0) s[o + P.Y] = Math.max(0, s[o + P.Y] - 90);
+    if (gap > 960) s[o + P.X] -= Math.min(40, gap - 960) * d; else if (gap < 940) s[e + P.X] -= Math.min(20, 940 - gap) * d;
+  }
+  if (kind === 6) { // an arm's length, so there is room for a glass
+    const d = s[e + P.FACE], gap = Math.abs(s[o + P.X] - s[e + P.X]); if (s[o + P.Y] > 0) s[o + P.Y] = Math.max(0, s[o + P.Y] - 90);
+    if (gap > 970) s[o + P.X] -= Math.min(40, gap - 970) * d; else if (gap < 950) s[e + P.X] -= Math.min(20, 950 - gap) * d;
+  }
   if (t === THROW_HIT[kind]) {
-    hurt(s, i, soft(s, o, s[o + P.TDMG]), emit, 2, 700);
+    hurt(s, i, soft(s, o, s[o + P.TDMG]), emit, 2, kind > 5 ? 1550 : 700); if (kind === 6) s[D0 + i] = DRUNK;
     s[G.STOP] = kind ? 12 : 8;
-    setSt(s, o, ST.AIRHIT); s[o + P.JUG] = 9; s[o + P.Y] = q ? 40 : 200; s[o + P.VY] = q ? 34 : 60; s[o + P.VX] = (q ? 26 : kind === 6 ? 40 : 62) * s[e + P.FACE];
+    setSt(s, o, ST.AIRHIT); s[o + P.JUG] = 9; s[o + P.Y] = q || kind === 5 ? 40 : 200; s[o + P.VY] = q || kind === 5 ? 34 : kind === 7 ? 96 : 60; s[o + P.VX] = (q || kind === 5 ? 26 : kind === 6 ? 24 : kind === 7 ? 34 : 62) * s[e + P.FACE];
   }
 }
 

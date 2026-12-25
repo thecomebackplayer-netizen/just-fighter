@@ -83,7 +83,7 @@ export function createAI(me, level = 'medium', seed = 1) {
       const falling = s[e + P.ST] === ST.AIRHIT && s[e + P.JUG] < 4;
       if (falling && dist < 1500 && rnd() < L.combo * 0.4) {
         if (dist > 1000) return F;
-        queue = pickW([[3, [[B.P, 2], [0, 6], [B.P, 2]]], [2, [[B.K, 2]]], [ch === 10 ? 0 : 2, [[F, 1], [F | B.S, 2]]]]); return 0;
+        queue = pickW([[3, [[B.P, 2], [0, 6], [B.P, 2]]], [2, [[B.K, 2]]], [ch === 10 ? 1 : 2, [[F, 1], [F | B.S, 2]]]]); return 0;
       }
       if (threat) {
         const m = moveOf(formOf(s, 1 - me), v.mv), left = m.su + m.ac + m.rc - v.t - (s[G.F] - v.f);
@@ -100,13 +100,13 @@ export function createAI(me, level = 'medium', seed = 1) {
     wait = 2 + (rnd() * L.think | 0);
     if (s[N0] && s[N0 + N.Y] < 2600) { const d = s[N0 + N.X] - s[o + P.X]; if (Math.abs(d) > 260 && Math.abs(d) < 2600 && rnd() < .25 + L.punish * .4) { queue = [[d > 0 ? B.R : B.L, 7]]; return 0; } } // food
 
-    if (s[o + P.METER] >= METER_MAX && rnd() < L.mega * 0.25 && (ch === 4 ? dist > 1500 || s[e + P.ST] === ST.DOWN : dist < (ch === 0 || ch === 1 ? 4500 : ch === 5 ? 2900 : ch === 8 ? 2600 : ch === 11 ? 4600 : 1900))) { queue = [[B.M, 2]]; return 0; }
+    if (s[o + P.METER] >= METER_MAX && rnd() < L.mega * 0.25 && (ch === 4 ? dist > 1500 || s[e + P.ST] === ST.DOWN : dist < (ch === 0 || ch === 1 ? 4500 : ch === 5 ? 2900 : ch === 8 ? 2600 : 1900))) { queue = [[B.M, 2]]; return 0; }
     const hold = (b, n) => [[b, n + (rnd() * n | 0)]];
     const dash = (d) => [[d, 2], [0, 2], [d, 2]];
     const zoner = FORMS[ch].s.proj ? 1 : 0;
     const cornered = Math.abs(s[o + P.X]) > WALL - 700;
     if (dist > 2400) queue = pickW([[3 + (zoner ? 0 : 3), hold(F, 22)], [2, dash(F)], [zoner * 4, [[B.S, 2]]], [1, [[B.U | F, 4]]], [0.8, hold(K, 10)]]);
-    else if (dist > 1250) queue = pickW([[4, hold(F, 10)], [1.4, dash(F)], [zoner * 2, [[B.S, 2]]], [ch === 10 ? .8 : 2, [[F, 1], [F | B.S, 2]]], [1.4, [[B.U | F, 5], [0, 18], [rnd() < 0.5 ? B.K : B.P, 2]]], [1.2, [[B.K, 2]]], [cornered ? 0 : 1.6, hold(K, 9)], [ch === 2 || ch === 6 ? 2 : ch === 3 ? 1 : 0, [[B.S, 2]]]]);
+    else if (dist > 1250) queue = pickW([[4, hold(F, 10)], [1.4, dash(F)], [zoner * 2, [[B.S, 2]]], [2, [[F, 1], [F | B.S, 2]]], [1.4, [[B.U | F, 5], [0, 18], [rnd() < 0.5 ? B.K : B.P, 2]]], [1.2, [[B.K, 2]]], [cornered ? 0 : 1.6, hold(K, 9)], [ch === 2 || ch === 6 ? 2 : ch === 3 ? 1 : 0, [[B.S, 2]]]]);
     else queue = pickW([[4, [[B.P, 2], [0, 7], [B.P, 2], [0, 7], [rnd() < 0.6 ? B.P : B.K, 2]]], [2, [[B.K, 2]]], [1.5, [[F, 1], [F | B.K, 2]]], [1.8, [[B.D | B.P, 2]]], [1.3, [[B.D | B.K, 2]]], [1.8, [[B.G, 2]]], [1.2, [[F, 1], [F | B.S, 2]]], [ch === 4 || ch === 2 || ch === 3 ? 1.4 : ch === 6 ? .8 : ch === 10 ? 1.3 : 0.3, [[B.S, 2]]], [cornered ? 0.4 : 1.3, dash(K)], [2.4, hold(K, 14)], [1, hold(K | B.D, 12)], [0.4, [[B.U | F, 4], [0, 16], [B.K, 2]]]]);
     return 0;
   };

@@ -254,7 +254,7 @@ export class Fighter {
 
   /** Bend the skeleton to the pose. Hands and feet are given as positions; elbows and knees follow. */
   apply(p, dt = 1 / 60) {
-    const { J, B } = this; { const w = this.wild ? 1 : 0; if (this.dado !== w && dt > 0) { this.dado += Math.sign(w - this.dado) * Math.min(Math.abs(w - this.dado), dt * 2.6); this.flashU.form.value.w = this.dado; if (this.horns) for (const o of this.horns) { o.visible = this.dado > .02; o.scale.setScalar(Math.max(.02, this.dado)); } } this.group.scale.setScalar(1 + .17 * this.dado); if (this.squash) { this.group.scale.y *= 1 - .86 * this.squash; this.group.scale.x *= 1 + .30 * this.squash; this.group.scale.z *= 1 + .30 * this.squash; } } const D = this.dado;
+    const { J, B } = this; { const w = this.wild ? 1 : 0; if (this.dado !== w && dt > 0) { this.dado += Math.sign(w - this.dado) * Math.min(Math.abs(w - this.dado), dt * 2.6); this.flashU.form.value.w = this.dado; if (this.horns) for (const o of this.horns) { o.visible = this.dado > .02; o.scale.setScalar(Math.max(.02, this.dado)); } } this.group.scale.setScalar(1 + .17 * this.dado); } const D = this.dado;
     if (dt > 0) { p = this.physics(p, Math.min(dt, .034)); (this.shown || (this.shown = new Float32Array(POSE_N))).set(p); }
     this.body.rotation.set(p[L.tip], p[L.spin], p[L.roll], 'YXZ');
     // turn the whole body around the hips, not the feet

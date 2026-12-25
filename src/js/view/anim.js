@@ -2,7 +2,7 @@
 // z forward, y up, x towards their left. Attacks are timed from the same frame data the fight uses,
 // so what you see connect is what connects.
 import { L, POSE_N } from './fighter.js';
-import { ST, TOSS, throwHit } from '../sim.js';
+import { ST, TOSS, LIFT, liftY, throwHit } from '../sim.js';
 
 const PI = Math.PI, sin = Math.sin, cos = Math.cos;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -80,13 +80,13 @@ function strike(p, base, c, t, a, X) {
 
 // [wind-up, strike, follow-through]
 const HITS = {
-  // Perky: a hand on the sleeve and the sole of the foot against the ankle; and a long step in to take the lapel
-  footsweep: [{ py: -.12, cp: .14, pr: .06, cy: .30, lx: .16, ly: 1.38, lz: .56, rx: -.18, ry: 1.34, rz: .52, gl: .7, gr: .7, rfx: -.30, rfy: .20, rfz: -.36, rfp: .5, rfw: -.5, hy: .2, hp: -.1 }, { py: -.16, pp: -.16, pr: -.10, pyw: .45, cp: .10, cr: -.22, cy: -.50, hy: -.25, hp: -.20, lx: .42, ly: 1.10, lz: .26, rx: -.02, ry: 1.52, rz: .50, gl: .9, gr: .9, rfx: .10, rfy: .11, rfz: 1.00, rfp: -.2, rfw: 1.1, lfw: .7, lfz: .04 }, { py: -.15, pp: -.12, pr: -.08, pyw: .80, cp: .12, cr: -.24, cy: -.60, hy: -.45, hp: -.20, lx: .50, ly: .98, lz: .10, rx: .12, ry: 1.40, rz: .46, gl: .9, gr: .9, rfx: .46, rfy: .16, rfz: .84, rfp: .1, rfw: 1.2, lfw: .9, lfz: .04 }],
+  // Perky: a helpful finger, a rubber band, and a long step in to take the lapel
+  shirt: [{ rx: -.24, ry: 1.10, rz: .16, gr: .6, lx: .27, ly: 1.02, lz: .02, le: .9, gl: .6, cp: -.06, hp: .02, hy: 0, cy: -.35, py: -.04, lfz: .22, rfz: -.22 }, { rx: -.03, ry: 1.28, rz: .66, re: .2, rr: .2, gr: .34, lx: .27, ly: 1.00, lz: -.02, le: .9, gl: .6, cp: .20, hp: .16, hr: .16, hy: .10, cy: .06, py: -.08, pz: .12, pyw: 0, lfz: .36, rfz: -.28, rfp: .6, rfy: .14 }],
   sleeve: [{ py: -.24, cp: .34, pyw: -.3, cy: 0, hy: .2, hp: -.16, lx: .24, ly: 1.20, lz: .30, rx: -.24, ry: 1.16, rz: .22, gl: 0, gr: 0, lfz: .20, rfz: -.40, rfp: .7, rfy: .16 }, { py: -.18, pz: .22, cp: .36, pyw: 0, cy: 0, hy: 0, hp: -.22, lx: .15, ly: 1.36, lz: .78, rx: -.13, ry: 1.42, rz: .78, le: .3, re: .3, gl: .7, gr: .7, lfz: .46, rfz: -.34, rfp: .9, rfy: .18 }],
   // Alvir: a form that is thrown with conviction, the edge of the hand, and a sign to somebody up there
   paperwork: [{ rx: .22, ry: 1.38, rz: .16, re: .8, gr: .6, cy: -.8, lx: .22, ly: 1.18, lz: .22, gl: 0, hy: .7 }, { rx: -.16, ry: 1.40, rz: .74, rr: .4, gr: .05, cy: .5, cp: .12, pz: .10, lx: .24, ly: 1.04, lz: .04, gl: 1, hy: -.2 }],
   chop: [{ rx: -.22, ry: 1.96, rz: -.06, re: .4, gr: 0, lx: .04, ly: 1.20, lz: .60, lr: .8, gl: 0, cy: -.55, cp: -.14, py: -.02, pz: -.06, hy: .55, hp: -.12, lfz: .30, rfz: -.32 }, { rx: -.02, ry: .92, rz: .66, re: .1, rr: .2, gr: 0, lx: .24, ly: 1.04, lz: .02, le: .7, lr: -1.2, gl: 1, cy: .45, cp: .56, py: -.26, pz: .14, pyw: .05, hp: -.42, hy: -.4, lfz: .42, rfz: -.34, rfp: .8, rfy: .16 }, { rx: .02, ry: .70, rz: .62, re: .1, rr: .2, gr: 0, lx: .24, ly: 1.02, lz: .0, le: .7, lr: -1.2, gl: 1, cy: .50, cp: .66, py: -.31, pz: .14, pyw: .05, hp: -.46, hy: -.4, lfz: .42, rfz: -.34, rfp: .8, rfy: .16 }],
-  audit: [{ rx: -.20, ry: 2.02, rz: .20, re: .2, gr: .5, lx: .18, ly: 1.02, lz: .12, gl: 1, cp: -.12, hp: .16, py: .0, pyw: 0, cy: 0, hy: 0 }, { rx: -.02, ry: 1.02, rz: .62, re: .3, gr: 1, lx: .20, ly: 1.02, lz: .04, gl: 1, cp: .40, hp: -.10, py: -.20, pz: .10, pyw: 0, cy: .2, hy: -.1, lfz: .36, rfz: -.28, rfp: .6, rfy: .14 }],
+  viljamovka: [{ rx: -.22, ry: 1.16, rz: .30, re: .5, gr: .9, lx: .22, ly: 1.20, lz: .34, gl: .1, cp: .20, py: -.16, pyw: -.2, cy: -.2, hy: .15, hp: -.04, lfz: .22, rfz: -.36, rfp: .6, rfy: .15 }, { rx: -.10, ry: 1.40, rz: .50, re: .3, gr: .9, lx: .20, ly: 1.46, lz: .64, gl: .1, cp: .24, hp: -.06, py: -.12, pz: .18, pyw: 0, cy: 0, hy: 0, lfz: .44, rfz: -.32, rfp: .8, rfy: .17 }],
   // Heki: a cable cracked like a whip, and both hands forward for the big one
   livewire: [{ rx: -.36, ry: 1.72, rz: -.22, re: .9, gr: 1, cy: -.8, cp: -.10, py: -.06, lx: .16, ly: 1.12, lz: .32, gl: .9, hy: .7 }, { rx: -.02, ry: 1.40, rz: .80, re: .2, gr: 1, cy: .7, pyw: .1, cp: .22, pz: .16, hy: -.5, lx: .30, ly: 1.02, lz: .06, gl: .9, lfz: .36, rfp: .8, rfy: .16 }],
   highvoltage: [{ lx: .16, ly: 1.24, lz: .28, rx: -.16, ry: 1.24, rz: .28, le: .8, re: .8, gl: .3, gr: .3, cp: .24, hp: -.1, py: -.10, pyw: 0, cy: 0, hy: 0 }, { lx: .13, ly: 1.36, lz: .66, rx: -.13, ry: 1.36, rz: .66, lb: -.8, rb: -.8, gl: -.12, gr: -.12, cp: .10, hp: .0, py: -.12, pz: -.04, pyw: 0, cy: 0, hy: 0, lfx: .16, rfx: -.18, lfz: .30, rfz: -.30 }],
@@ -148,8 +148,8 @@ shades: (p, t) => { const b = Math.max(0, sin(t * .42)); set(p, HITS.megaGrind[1
   kud: (p, t) => { fingertip(p, t, ease(t / 14), 1); },
   // Zula: a deep bow with one arm out
   zula: (p, t) => { const b = ease((t - 14) / 22) - ease((t - 74) / 20); Object.assign2(p, { pyw: 0, cy: 0, hy: 0, pp: .42 * b, cp: .50 * b, pz: -.10 * b, hp: .1 * b, lx: .66, ly: 1.50 - .40 * b, lz: .20 - .30 * b, lr: -1.2, gl: -.1, rx: .02 - .10 * (1 - b), ry: 1.20 - .16 * b, rz: .24 + .02 * b, re: .8, gr: .2, lfz: .10, rfz: -.10 }); },
-  // Perky bows, because that is how it is done, and then the belt gets a good pull
-  perky: (p, t) => { const b = ease((t - 12) / 16) - ease((t - 46) / 16); bow(p, 1, b); beltPull(p, t, ease((t - 72) / 10) * (1 - ease((t - 118) / 12))); const c2 = ease((t - 124) / 14); if (c2 > 0) { const n = Math.max(0, sin(t * .10)) ** 4, q = { lx: -.13, ly: 1.27, lz: .25, rx: .13, ry: 1.33, rz: .26, le: 1, re: 1, lr: .3, rr: .3, gl: .8, gr: .5, hp: .02 + .18 * n, lfx: .19, rfx: -.19 }; for (const n2 in q) p[L[n2]] += (q[n2] - p[L[n2]]) * c2; } },
+  // Perky bows, because that is how it is done, and then finishes the set
+  perky: (p, t) => { const b = ease((t - 12) / 16) - ease((t - 46) / 16); bow(p, 1, b); const c2 = ease((t - 62) / 12); if (c2 > 0) curl(p, t - 74, c2); },
   // Alvir adds it all up, looks at the sum, looks at you, and slowly shakes the head
   alvir: (p, t) => { sums(p, t, 1); const l = ease((t - 58) / 12), w = sin((t - 66) * .20) * ease((t - 66) / 8) * (t < 128 ? 1 : 1 - ease((t - 128) / 8)), up = ease((t - 136) / 14); p[L.hp] += (.0 - p[L.hp]) * l; p[L.hy] += .34 * w; const q = { rx: -.34, ry: 1.34, rz: .40, re: .4, rr: -.4, gr: .4 }; for (const n in q) p[L[n]] += (q[n] - p[L[n]]) * l; p[L.ry] += .30 * up; p[L.rz] -= .16 * up; p[L.gr] -= .4 * up; p[L.rx] += .03 * w; },
   // front, then the back with the bird on it
@@ -161,6 +161,9 @@ const set = Object.assign2;
 
 /** feet together, hands down the thighs, and a deep bow. b: how deep */
 function bow(p, k, b) { const q = { pyw: 0, cy: 0, cr: 0, hy: 0, hr: 0, pr: 0, px: 0, py: -.01, pp: .30 * b, pz: -.10 * b, cp: -.03 + .52 * b, hp: .02 + .16 * b, lx: .21, ly: .82 - .02 * b, lz: .04 + .15 * b, rx: -.21, ry: .82 - .02 * b, rz: .04 + .15 * b, le: .1, re: .1, lr: .1, rr: .1, gl: .15, gr: .15, lfx: .10, rfx: -.10, lfz: 0, rfz: 0, lfy: .085, rfy: .085, lfp: 0, rfp: 0, lfw: .25, rfw: -.25 }; for (const n in q) p[L[n]] += (q[n] - p[L[n]]) * k; }
+/** a dumbbell in the right hand, up and down, and a loving look at the arm that does it. One goes up every 48 frames */
+const curlAt = (t) => t < 0 ? 0 : .5 - .5 * cos(t / 48 * PI * 2);
+function curl(p, t, k) { const u = curlAt(t), q = { pyw: 0, cy: .10, cr: .05 - .05 * u, hy: -.52, hp: .18 - .10 * u, hr: -.08, cp: -.04 - .05 * u, py: -.02, px: 0, rx: -.34, ry: .90 + .52 * u, rz: .10 + .30 * sin(u * PI * .62), re: .05, rr: 1.2, rb: 0, gr: 1, lx: .27, ly: 1.00, lz: -.02, le: .9, lr: .3, gl: .7, puff: .03 * u, mt: 1 }; for (const n in q) p[L[n]] += (q[n] - p[L[n]]) * k; }
 /** both ends of the belt, one short sharp pull */
 function beltPull(p, t, k) { if (k <= 0) return; const u = (t % 34) / 34, d = u < .55 ? 0 : out((u - .55) / .12) * (1 - ease((u - .85) / .15)), q = { lx: .07 + .22 * d, rx: -.07 - .22 * d, ly: 1.03 + .03 * d, ry: 1.03 + .03 * d, lz: .27, rz: .27, le: .7, re: .7, lr: .3, rr: .3, gl: .95, gr: .95, cp: .10 - .12 * d, hp: .26 - .20 * d }; for (const n in q) p[L[n]] += (q[n] - p[L[n]]) * k; }
 /** typing on a pocket calculator */
@@ -225,6 +228,7 @@ export function poseFor(p, c) {
       if (w) { const ph = c.x * c.face / 1000 * (w < 0 ? 5.6 : 5.2); walk(p, ph, w < 0 ? .75 : 1, 0); gait(p, ph, c.id, w < 0 ? .6 : 1); }
       else { idle(p, c.id, T); fidget(p, c.id, T, t); }
       if (c.tired > 0) weary(p, T, c.tired);
+      if (c.drunk > 0) tipsy(p, T, c.drunk);
       if (c.st === ST.LAND) { p[L.py] -= .16 * (1 - t / 5); p[L.cp] += .2; }
       if (c.st === ST.TECH) set(p, { lx: .16, ly: 1.4, lz: .62, rx: -.16, ry: 1.4, rz: .62, cp: -.2, pz: -.1, lr: -1.4, rr: -1.4 });
       return;
@@ -311,7 +315,7 @@ const FIDGET = {
   kremsnita: (p, k, T) => { const h = Math.max(0, sin(T * .22)); reach(p, k, { rx: -.40, ry: 1.62 + .03 * h, rz: .10, re: .9, rr: -1.2, gr: 1, hy: -.55, hr: .06, hp: .02, cp: -.05, cy: .12, lx: .22, ly: .98, lz: .10, gl: .8 }); p[L.puff] += .02 * h * k; }, // still there, both of them
   kud: (p, k, T) => { const a = T * .30; reach(p, k, { lx: .46, rx: -.46, ly: 1.12 + .10 * sin(a), ry: 1.12 - .10 * sin(a), lz: .30, rz: .30, le: .3, re: .3, gl: 0, gr: 0, cp: .30, hp: -.16, py: p[L.py] - .05 }); p[L.px] += .05 * sin(a * .5) * k; }, // defence, defence
   zula: (p, k, T) => { const a = T * .16; reach(p, k, { lx: .10 * Math.cos(a), ly: 1.24 + .06 * sin(a), lz: .40 + .05 * sin(a), rx: -.10 * Math.cos(a), ry: 1.24 - .06 * sin(a), rz: .40 - .05 * sin(a), gl: .1, gr: .1, hp: .10, hy: .2 }); }, // nothing here, and nothing there
-  perky: (p, k, T) => beltPull(p, T, k), // a belt can always be a little tighter
+  perky: (p, k, T) => { const h = p[L.lfz], g = p[L.rfz]; if (((T + WHEN.perky) / 330 | 0) & 1) beltPull(p, T, k); else curl(p, (T + WHEN.perky) % 330 - 70, k); p[L.lfz] = h; p[L.rfz] = g; }, // the arms, and next time the belt
   alvir: (p, k, T) => { const h = p[L.lfz], g = p[L.rfz]; sums(p, T, k); p[L.lfz] = h; p[L.rfz] = g; p[L.mt] += (1 - p[L.mt]) * k; }, // that cannot be the sum
   shades: (p, k, T) => { p[L.hp] += .10 * sin(T * .21) * k; p[L.cp] += .04 * sin(T * .21 - .5) * k; },
 };
@@ -320,6 +324,8 @@ const WHEN = { maestro: 0, heki: 170, puffer: 70, baron: 140, kremsnita: 30, kud
 function fidget(p, id, T, t) { const f = FIDGET[id]; if (!f || !(t > 70)) return; const u = (T + WHEN[id]) % 330, k = ease((u - 60) / 16) * (1 - ease((u - 170) / 18)) * ease((t - 70) / 12); if (k > 0) f(p, k, T); }
 /** nearly out of breath: shoulders hang and heave, the guard sinks */
 function weary(p, T, k) { const b = sin(T * .17), h = Math.max(0, b); p[L.cp] += (.24 + .08 * b) * k; p[L.hp] += (.06 - .14 * b) * k; p[L.py] -= (.05 + .014 * b) * k; p[L.ly] -= (.19 - .05 * h) * k; p[L.ry] -= (.16 - .05 * h) * k; p[L.lz] -= .05 * k; p[L.hr] += .05 * sin(T * .043) * k; p[L.puff] += .02 * h * k; }
+/** after three rounds of viljamovka: the body goes in circles above the feet, and the head goes the other way round */
+function tipsy(p, T, k) { const a = T * .075, w = sin(a), v = cos(a * 1.3); p[L.px] += .085 * w * k; p[L.pz] += .05 * v * k; p[L.pr] += .08 * w * k; p[L.cr] += .20 * w * k; p[L.cp] += (.10 + .08 * v) * k; p[L.hr] -= .30 * sin(a + .7) * k; p[L.hp] += .12 * v * k; p[L.hy] += .16 * sin(a * .7) * k; p[L.py] -= .05 * k; p[L.ly] -= (.16 + .06 * v) * k; p[L.ry] -= (.10 - .08 * w) * k; p[L.lx] += .09 * k; p[L.rx] -= .09 * k; p[L.gl] -= .4 * k; p[L.gr] -= .4 * k; p[L.lfx] += .04 * k; p[L.rfx] -= .04 * k; }
 function walk(p, ph, amp, run) {
   const s = sin(ph), c = cos(ph), st = (run ? .23 : .20) * amp, up = .08 + run * .17;
   const foot = (z, y, pt, w, sg, z0) => { const sw = Math.max(0, sg * c), q = sg * s; p[L[z]] = z0 + q * st; p[L[y]] = .088 + sw * up * (1 - .3 * q); p[L[pt]] = -q * .32 * amp * (q > 0 ? .8 : 1.5) + sw * .35 * (1 + run); p[L[w]] = w === 'lfw' ? .05 : -.22 * (1 - run); };
@@ -346,11 +352,18 @@ function throwing(p, base, c, t) {
     else { const k = out((t - 89) / 6); set(p, { ...calm, cp: .30 - .62 * k, pp: -.12 * k, py: -.18, pz: .06 - .16 * k, cy: -.5 * k, hp: .1, lx: .05 + .10 * k, ly: 1.16 + .10 * k, lz: .66 - .42 * k, rx: -.05 - .30 * k, ry: 1.10 + .10 * k, rz: .54 - .70 * k, lfz: .38, rfz: -.34 }); }
     if (t > hit + 8) mix(p, p.slice(), base, ease((t - hit - 8) / 13)); return;
   }
-  if (c.kind === 4 || c.kind === 5) { shoulder(p, base, c.kind, t); return; }
-  if (c.kind === 6) { // press, press, press. Then the tie is put straight
-    if (t < 28) { const v = t < 20 ? (t % 10) / 10 : 0, up = 4 * v * (1 - v); set(p, { pyw: 0, cy: 0, hy: 0, cp: .52 - .50 * up, py: -.26 + .20 * up, pz: .10, hp: -.14 + .1 * up, lx: .09, ly: .92 + .72 * up, lz: .60 - .16 * up, rx: -.09, ry: .92 + .72 * up, rz: .60 - .16 * up, le: .4, re: .4, gl: 1, gr: 1, lfz: .34, rfz: -.26, rfp: .4, rfy: .12 }); }
-    else { const k = ease((t - 28) / 9), w = sin(t * .8) * (t > 40 && t < 62 ? 1 : 0); set(p, { pyw: 0, cy: 0, hy: .10, cp: .52 - .56 * k, py: -.26 + .23 * k, pz: .10 - .10 * k, hp: -.14 + .20 * k, lx: .09 - .06 * k, ly: .92 + .36 * k, lz: .60 - .36 * k, rx: -.09 + .07 * k, ry: .92 + .48 * k + .012 * w, rz: .60 - .37 * k, le: .4 + .3 * k, re: .4 + .4 * k, rr: .3 * k, gl: .8, gr: .8, hr: .06 * w, lfz: .20, rfz: -.18 }); }
-    if (t > hit) mix(p, p.slice(), base, ease((t - hit) / 18)); return;
+  if (c.kind === 4) { shoulder(p, base, t); return; }
+  if (c.kind === 5) { barbell(p, base, c, t); return; }
+  if (c.kind === 7) { // the finger, the grin, the fist, and nobody laughs louder than the one who told it
+    const calm = { pyw: 0, hy: 0, lx: .27, ly: 1.00, lz: -.02, le: .9, gl: .6 }, point = pose({ ...calm, rx: -.02, ry: 1.25 + .025 * sin(t * .8), rz: .60, re: .2, rr: .2, gr: .34, cy: .04, cp: .18, hp: .16, hr: .16, py: -.08, pz: .10, lfz: .30, rfz: -.26 }, base);
+    const load = pose({ ...calm, rx: -.20, ry: .88, rz: .10, re: .3, rr: .6, gr: 1, cy: -.55, cp: .30, hp: -.02, py: -.24, pz: 0, lfz: .30, rfz: -.26, lx: .20, ly: 1.26, lz: .34, gl: 1 }, base), blow = pose({ ...calm, rx: -.03, ry: 1.72, rz: .70, re: .3, rr: 1.4, gr: 1, cy: .30, cp: -.06, hp: -.20, py: .0, pz: .32, lx: .26, ly: 1.10, lz: .06, gl: 1, lfz: .48, rfz: -.12, rfp: .9, rfy: .18 }, base);
+    if (t < 16) mix(p, base, point, ease(t / 4)); else if (t < 28) mix(p, point, load, ease((t - 16) / 9)); else if (t < 40) mix(p, load, blow, snap((t - 28) / 6)); else { const ha = Math.abs(sin((t - 40) * .33)), laugh = pose({ ...calm, rx: -.06, ry: 1.36, rz: .66, rr: .2, gr: .34, lx: .08, ly: 1.12, lz: .24, le: .7, gl: .2, cy: .20, cp: .16 + .16 * ha, hp: -.26 + .12 * ha, py: -.06 - .03 * ha, lfz: .22, rfz: -.22 }, base); mix(p, blow, laugh, ease((t - 40) / 7)); }
+    if (t > 54) mix(p, p.slice(), base, ease((t - 54) / 8)); return;
+  }
+  if (c.kind === 6) { // pour, pour, pour, and then one finger is enough
+    const calm = { pyw: 0, cy: 0, hy: 0, py: -.03, lfx: .15, rfx: -.15, lfz: .20, rfz: -.18 }, u = (t - 8) % 26, pour = t < 86 ? ease(u / 6) * (1 - ease((u - 10) / 6)) : 0, cheer = t < 86 ? ease((u - 12) / 6) : 0;
+    const serve = pose({ ...calm, rx: -.06, ry: 1.30 + .12 * pour + .24 * cheer, rz: .36 - .06 * cheer, re: .7, rr: .2, gr: .9, lx: .22, ly: 1.20 + .10 * cheer, lz: .50, le: .4, gl: .3, cp: .08 - .10 * cheer, hp: .10 - .16 * cheer, hr: .06 * sin(t * .24) }, base), poke = pose({ ...calm, rx: -.24, ry: 1.02, rz: .06, gr: .9, lx: .04, ly: 1.56, lz: .78, le: .2, lr: .1, gl: .34, cy: -.30, cp: .10, hp: .02, pz: .06, lfz: .28, rfz: -.24 }, base), wait = pose({ ...calm, rx: -.24, ry: 1.02, rz: .06, gr: .9, lx: .12, ly: 1.44, lz: .36, le: .6, gl: .34, cp: -.04, hp: .06, hy: .1 }, base), proud = pose({ ...calm, rx: -.10, ry: 1.42, rz: .34, re: .8, gr: .9, lx: .10, ly: 1.12, lz: .24, le: .7, gl: .8, cp: -.08, hp: -.05, hr: .10 }, base), hit6 = throwHit[6];
+    if (t < 84) mix(p, base, serve, ease(t / 8)); else if (t < hit6 - 3) mix(p, serve, wait, ease((t - 84) / 7)); else if (t < hit6 + 6) mix(p, wait, poke, snap((t - hit6 + 4) / 4)); else mix(p, poke, proud, ease((t - hit6 - 6) / 7)); if (t > hit6 + 18) mix(p, p.slice(), base, ease((t - hit6 - 18) / 10)); return;
   }
   if (c.kind === 0) { // bear hug, wiggle, toss
     const lift = ease(t / 12) * (t < hit - 6 ? 1 : 1 - snap((t - hit + 6) / 6)), w = sin(t * .8) * .05 * lift, after = ease((t - hit) / 12);
@@ -365,16 +378,27 @@ function throwing(p, base, c, t) {
   else if (t < hit) set(p, { lx: -.15, ly: 1.27, lz: .24, rx: .15, ry: 1.33, rz: .25, le: 1.0, re: 1.0, lr: .3, rr: .3, gl: .8, gr: .5, cp: -.06, hp: c.kind === 2 ? -.5 * ease((t - 34) / 10) + .5 * ease((t - 62) / 14) : .1, pyw: 0, cy: 0, hy: .1 });
   else set(p, { rx: -.32, ry: 1.25, rz: .5, rr: -1.4, lx: -.10, ly: 1.15, lz: .22, cp: .1, pyw: 0, cy: 0, hy: 0 });
 }
-/** in close, turn, load on the back, and over. The long one tugs left and right first */
-function shoulder(p, base, kind, t) {
-  const q = TOSS[kind], hit = throwHit[kind], big = kind === 5, calm = { pyw: 0, cy: 0, hy: 0, gl: .95, gr: .95 };
+/** the band comes home with somebody in it: turn, load on the back, and over */
+function shoulder(p, base, t) {
+  const q = TOSS[4], hit = throwHit[4], calm = { pyw: 0, cy: 0, hy: 0, gl: .95, gr: .95 }, y = snap((t - 3) / 7);
+  const haul = pose({ ...calm, cp: .10 - .30 * y, pz: .06 - .20 * y, py: -.16, hp: .02, lx: .14, ly: 1.24 - .06 * y, lz: .62 - .34 * y, rx: -.14, ry: 1.28 - .04 * y, rz: .62 - .34 * y, le: .4, re: .4, lfz: .36, rfz: -.30, rfp: .3 }, base);
   const grip = pose({ ...calm, cp: .22, pz: .12, py: -.14, hp: -.08, lx: .17, ly: 1.34, lz: .62, rx: -.12, ry: 1.42, rz: .60, le: .5, re: .5, lfz: .32, rfz: -.26 }, base), load = pose({ ...calm, py: -.36, pp: .16, cp: .34, pz: -.06, hp: -.06, lx: .02, ly: 1.42, lz: .30, le: .6, rx: -.13, ry: 1.52, rz: .20, re: .9, rr: .4, lfx: .19, rfx: -.19, lfz: .06, rfz: .02, lfp: 0, rfp: 0 }, base);
-  const pull = pose({ ...calm, py: -.12, pp: .42, cp: .72, pz: -.16, hp: .06, cy: .20, lx: .08, ly: 1.06, lz: .62, rx: -.06, ry: 1.12, rz: .64, lfx: .22, rfx: -.22, lfz: .10, rfz: .02 }, base), heave = pose({ ...calm, py: .0, pp: -.06, cp: -.18, pz: 0, hp: .30, lx: .14, ly: 1.92, lz: .16, rx: -.14, ry: 1.96, rz: .14, gl: .1, gr: .1, lfx: .20, rfx: -.20, lfz: .10, rfz: -.08, lfp: .4, rfp: .4, lfy: .11, rfy: .11 }, base), low = pose({ ...calm, py: -.34, pp: .40, cp: .74, pz: -.12, hp: -.02, lx: .10, ly: .62, lz: .72, rx: -.06, ry: .66, rz: .74, lfx: .24, rfx: -.24, lfz: .24, rfz: -.16, rfp: .5, rfy: .13 }, base);
-  if (t < q.turn) { mix(p, base, grip, ease(t / 5)); if (big) { const w = sin((t - 4) * .39) * ease((t - 4) / 6); p[L.cr] += .16 * w; p[L.px] += .06 * w; p[L.cy] += .22 * w; p[L.lx] += .08 * w; p[L.rx] += .08 * w; p[L.ly] += .10 * w; p[L.ry] -= .10 * w; p[L.lfy] += .05 * Math.max(0, w); p[L.rfy] += .05 * Math.max(0, -w); } }
+  const pull = pose({ ...calm, py: -.12, pp: .42, cp: .72, pz: -.16, hp: .06, cy: .20, lx: .08, ly: 1.06, lz: .62, rx: -.06, ry: 1.12, rz: .64, lfx: .22, rfx: -.22, lfz: .10, rfz: .02 }, base), low = pose({ ...calm, py: -.34, pp: .40, cp: .74, pz: -.12, hp: -.02, lx: .10, ly: .62, lz: .72, rx: -.06, ry: .66, rz: .74, lfx: .24, rfx: -.24, lfz: .24, rfz: -.16, rfp: .5, rfy: .13 }, base);
+  if (t < q.turn) { mix(p, base, haul, ease(t / 3)); if (t > q.turn - 9) mix(p, p.slice(), grip, ease((t - q.turn + 9) / 8)); }
   else if (t < q.up) mix(p, grip, load, ease((t - q.turn) / (q.up - q.turn - 1)));
-  else if (t < hit) { const u = (t - q.up) / (hit - q.up); if (big) { if (u < .22) mix(p, load, heave, out(u / .22)); else if (u < .62) { p.set(heave); p[L.hp] += .10 * sin((u - .22) * 8); } else mix(p, heave, low, snap((u - .62) / .38)); } else if (u < .5) mix(p, load, pull, ease(u / .5)); else mix(p, pull, low, ease((u - .5) / .5)); }
-  else if (!big) mix(p, low, base, ease((t - hit - 6) / 16));
-  else { const st = pose({}, base); bow(st, 1, ease((t - hit - 18) / 9) * (1 - ease((t - hit - 30) / 8))); mix(p, low, st, ease((t - hit - 6) / 10)); if (t > hit + 34) mix(p, p.slice(), base, ease((t - hit - 34) / 10)); }
+  else if (t < hit) { const u = (t - q.up) / (hit - q.up); if (u < .5) mix(p, load, pull, ease(u / .5)); else mix(p, pull, low, ease((u - .5) / .5)); }
+  else mix(p, low, base, ease((t - hit - 6) / 16));
+}
+/** somebody is the bar. Perky faces the audience for this, like everybody who lifts */
+function barbell(p, base, c, t) {
+  const q = LIFT, hit = throwHit[5], calm = { pyw: 0, cy: 0, hy: 0, gl: .95, gr: .95 }, h = (liftY(t) - q.low) / q.more, front = ease((t - 6) / 9) * (1 - ease((t - q.drop + 5) / 7)), last = t >= q.last && t < q.drop, w = last ? sin(t * 1.9) * .022 * (1 - ease((t - q.last - 14) / 6) * .6) : 0;
+  const grip = pose({ ...calm, py: -.34, pp: .16, cp: .40, pz: -.02, hp: -.12, lx: .24, ly: .94, lz: .46, rx: -.24, ry: .94, rz: .46, le: .4, re: .4, lfx: .22, rfx: -.22, lfz: .06, rfz: 0, lfw: .4, rfw: -.4 }, base);
+  const low = pose({ ...calm, py: -.34, pp: .30, cp: .70, pz: .02, hp: -.10, lx: .22, ly: .52, lz: .70, rx: -.22, ry: .52, rz: .70, lfx: .22, rfx: -.22, lfz: .34, rfz: -.24, rfp: .5, rfy: .13 }, base);
+  if (t < q.up) mix(p, base, grip, ease(t / 7));
+  else if (t < q.drop + 4) { const u = Math.max(0, h), k = ease((t - q.up) / 10); set(p, { ...calm, pp: 0, cp: -.04, cr: w * 2, pz: 0, px: w, py: -.22 + .20 * u, hp: .10 + .16 * u, hr: w * 3, lx: .33 + w, ly: 1.66 + .40 * u, lz: .04, rx: -.33 + w, ry: 1.66 + .40 * u, rz: .04, le: .9, re: .9, lb: -1.1, rb: -1.1, lr: 1.2, rr: 1.2, gl: .6, gr: .6, lfx: .25, rfx: -.25, lfz: .02, rfz: -.02, lfy: .085, rfy: .085, lfp: 0, rfp: 0, lfw: .45, rfw: -.45, puff: .06 * u }); if (k < 1) mix(p, grip, p.slice(), k); if (t > q.drop) mix(p, p.slice(), low, ease((t - q.drop) / 4) * .5); }
+  else if (t < hit + 6) p.set(low);
+  else { const st = pose({}, base); bow(st, 1, ease((t - hit - 14) / 9) * (1 - ease((t - hit - 26) / 7))); mix(p, low, st, ease((t - hit - 6) / 9)); if (t > hit + 28) mix(p, p.slice(), base, ease((t - hit - 28) / 8)); }
+  p[L.spin] = -c.face * 1.2 * front;
 }
 /** two fingers to the peak of the cap */
 function salute(p, k) { const q = { pyw: -.10, cy: -.10, cp: -.10, py: -.02, pp: 0, pz: 0, hy: .16, hp: .02, hr: -.03, rx: -.235, ry: 1.645, rz: .125, re: 1.6, rr: 1.5, gr: -.02, rb: 0, lx: .20, ly: .92, lz: .05, le: .25, lr: .3, gl: .8, lfx: .09, rfx: -.09, lfz: .04, rfz: -.04, lfp: 0, rfp: 0, lfw: .2, rfw: -.2 }; for (const n in q) p[L[n]] += (q[n] - p[L[n]]) * k; }
@@ -383,10 +407,17 @@ function thrown(p, c, t) {
     const w = sin(t * .55), pull = ease((t - 12) / 6) * (1 - ease((t - 46) / 6)), hop = Math.abs(sin((t - 14) * .30)), wr = ease((t - 48) / 6) * (1 - ease((t - 82) / 5)), go = clamp((t - 88) / 12);
     set(p, { pyw: 0, hy: .18 * sin(t * .23) * wr, cy: .16 * w * wr, cr: .10 * sin(t * .41) * wr, pr: .05 * sin(t * .41) * wr, pp: .16 * pull, cp: .04 + .20 * pull - .12 * go, hp: -.18 * pull + .30 * wr * clamp((t - 50) / 6) * (t < 66 ? 1 : .3), px: 0, py: -.03 - .04 * (1 - hop) * pull, pz: 0, by: .11 * hop * pull + .16 * go, lx: .205, ly: .90, lz: .05, rx: -.205, ry: .90, rz: .05, le: -.45, re: -.45, lr: .2, rr: .2, gl: 1, gr: 1, lfx: .07, rfx: -.07, lfy: .09, rfy: .09, lfz: .02 - .10 * pull * hop, rfz: -.02 - .10 * pull * hop, lfp: .5 * hop * pull + .8 * go, rfp: .5 * hop * pull + .8 * go, lfw: .1, rfw: -.1, spin: -go * go * PI * 7 }); return;
   }
-  if (c.kind === 4 || c.kind === 5) { // pulled off balance, then once round, or nearly three times, and flat on the back
-    const q = TOSS[c.kind], n = throwHit[c.kind], big = c.kind === 5, u = clamp((t - q.up) / (n - q.up)), g = ease(u / .15), w = sin((t - 4) * .39) * (big ? ease((t - 4) / 6) : .3) * (1 - g), land = ease((u - .72) / .28), fl = sin(t * .8);
-    set(p, { pyw: 0, cy: -.2 * w, hy: .3 * w, cr: -.22 * w, pr: .08 * w, px: .08 * w, cp: .16 * (1 - g) - .10 * g, hp: -.2 + .25 * land, py: -.05, pp: .10 * (1 - g), lx: .30 + .22 * g, ly: 1.30 + .34 * g + .08 * fl * g, lz: .30 - .14 * g, rx: -.30 - .22 * g, ry: 1.30 + .34 * g - .08 * fl * g, rz: .30 - .14 * g, lr: -1, rr: -1, gl: 0, gr: 0, lfx: .16 + .08 * g, rfx: -.16 - .08 * g, lfy: .09 + .14 * g + .08 * fl * g + .06 * Math.max(0, w), rfy: .09 + .22 * g - .08 * fl * g + .06 * Math.max(0, -w), lfz: .10 + .24 * g, rfz: -.08 + .26 * g, lfp: .5 * g, rfp: .5 * g, tip: (big ? 5.5 : 1.5) * PI * (big ? u : ease(u) * .6 + u * .4), by: -.74 * land }); return; }
-  if (c.kind === 6) { const w = sin(t * .5), pop = ease((t - 50) / 6); set(p, { pyw: 0, cy: 0, hy: 0, cp: 0, hp: .1, py: -.02, lx: .56, ly: 1.36 + .10 * w * pop, lz: .06, rx: -.56, ry: 1.36 - .10 * w * pop, rz: .06, lr: -1, rr: -1, gl: -.1, gr: -.1, lfx: .20, rfx: -.20, lfz: .02, rfz: -.02, lfw: .5, rfw: -.5, by: t > 50 ? .16 * sin(clamp((t - 50) / 14) * PI) : 0 }); return; }
+  if (c.kind === 4) { // the belly goes first and the rest follows, then once round and flat on the back
+    const q = TOSS[4], n = throwHit[4], u = clamp((t - q.up) / (n - q.up)), g = ease(u / .15), y = ease((t - 4) / 5) * (1 - ease((t - 23) / 5)), w = sin((t - 4) * .39) * .3 * (1 - g), land = ease((u - .72) / .28), fl = sin(t * .8);
+    set(p, { pyw: 0, cy: -.2 * w, hy: .3 * w, cr: -.22 * w, pr: .08 * w, px: .08 * w, cp: .16 * (1 - g) - .10 * g + .42 * y, hp: -.2 + .25 * land - .30 * y, py: -.05, pp: .10 * (1 - g) + .20 * y, pz: -.12 * y, lx: .30 + .22 * g, ly: 1.30 + .34 * g + .08 * fl * g, lz: .30 - .14 * g + .38 * y, rx: -.30 - .22 * g, ry: 1.30 + .34 * g - .08 * fl * g, rz: .30 - .14 * g + .38 * y, lr: -1, rr: -1, gl: 0, gr: 0, lfx: .16 + .08 * g, rfx: -.16 - .08 * g, lfy: .09 + .14 * g + .08 * fl * g + .10 * y, rfy: .09 + .22 * g - .08 * fl * g + .16 * y, lfz: .10 + .24 * g + .44 * y, rfz: -.08 + .26 * g + .52 * y, lfp: .5 * g - .4 * y, rfp: .5 * g - .4 * y, by: .10 * y - .74 * land, tip: 1.5 * PI * (ease(u) * .6 + u * .4) }); return; }
+  if (c.kind === 5) { // stiff as a bar, because what else can you do up there
+    const q = LIFT, n = throwHit[5], k = ease((t - q.up + 2) / 11), land = clamp((t - q.drop) / (n - q.drop)), w = sin(t * .9) * (t < q.drop ? 1 : 2.4);
+    set(p, { pyw: 0, cy: 0, hy: 0, cr: 0, pr: 0, px: 0, pp: 0, cp: .14 * (1 - k) - .10 * k, hp: -.10 + .30 * k, py: -.03, lx: .30 - .10 * k, ly: 1.25 + .72 * k, lz: .30 - .24 * k, rx: -.30 + .10 * k, ry: 1.25 + .72 * k, rz: .30 - .24 * k, lr: 0, rr: 0, gl: .9, gr: .9, lfx: .10, rfx: -.10, lfy: .09, rfy: .09, lfz: .02 + .03 * w * k, rfz: -.02 - .03 * w * k, lfp: .5 * k, rfp: .5 * k, tip: -PI / 2 * k, by: -.74 * ease((land - .3) / .7) }); return; }
+  if (c.kind === 7) { // what? where?
+    const k = ease((t - 1) / 7), w = sin((t - 8) * .42) * ease((t - 8) / 5); set(p, { pyw: 0, cy: 0, hy: .16 * w, hr: .06 * w, cp: .10 + .16 * k, hp: .10 + .62 * k, py: -.03, pz: -.02, lx: .15, ly: 1.17 + .02 * w, lz: .27, rx: -.15, ry: 1.17 - .02 * w, rz: .27, le: .6, re: .6, lr: .4, rr: .4, gl: .75, gr: .75, lfx: .14, rfx: -.14, lfz: .08, rfz: -.08 }); return; }
+  if (c.kind === 6) { // glass up, head back, and every round the park leans a little more
+    const u = (t - 8) % 26, n = Math.max(0, (t - 8) / 26 | 0), on = t < 86 ? 1 : 0, up = on * ease((u - 11) / 5) * (1 - ease((u - 22) / 4)), k = ease(t / 8), d = Math.min(1, n / 3 + .1), w = sin(t * .17), w2 = sin(t * .23 + 1);
+    set(p, { pyw: 0, cy: .10 * w2 * d, hy: .16 * w * d, hr: .26 * w2 * d, cr: .16 * w * d, pr: .07 * w * d, px: .07 * w * d, cp: .06 - .20 * up + .10 * d, hp: .06 - .46 * up + .14 * d * (1 - up), py: -.03 - .04 * d, pz: -.05 * d * w2, rx: -.10 + .05 * up, ry: 1.20 * k + (1 - k) * 1.1 + .40 * up, rz: .44 - .22 * up, re: .5 + .5 * up, rr: -.1, gr: .8, lx: .30 + .10 * d * w, ly: 1.02 + .10 * d * w2, lz: .10 + .06 * w, lr: -.3 * d, gl: .2, lfx: .15 + .03 * d, rfx: -.15 - .03 * d, lfz: .06, rfz: -.06, puff: .05 * up }); return; }
   if (c.kind === 0) { const w = sin(t * .9), u = ease(t / 12) * .30; set(p, { by: u, pyw: 0, cy: 0, hy: 0, cr: .1 * w, lx: .42, ly: 1.62 + .08 * w, lz: .1, rx: -.42, ry: 1.62 - .08 * w, rz: .1, lr: -1.3, rr: -1.3, lfz: .16 * w, rfz: -.16 * w, lfy: .10, rfy: .10, lfp: .6, rfp: .6, cp: -.12, hp: -.15 }); return; }
   seat(p, SEAT_H * ease((t - 4) / 12)); const w = sin(t * .5);
   set(p, { lx: .22, ly: .86 + (t > 20 && t < 30 ? .05 * w : 0), lz: .30, rx: -.22, ry: .86, rz: .30, hp: .05, hy: .35 * sin(t * .13) });
@@ -408,8 +439,10 @@ function intro(p, base, c, t) {
 function flourish(p, base, c, u) {
   if (c.id === 'maestro') { // looks for it, sees it, and calls it
     const see = ease(u / 7) * (1 - ease((u - 15) / 6)), dip = ease((u - 17) / 8) * (1 - ease((u - 27) / 9)), up = ease((u - 27) / 10), q = { rx: -.13 - .10 * dip - .22 * up, ry: 1.64 - .74 * dip + .10 * up, rz: .24 + .06 * dip, re: .9 - .5 * up, rr: -.2 - .8 * dip, rb: .5 * see, gr: .05, sr: up, lx: .28 + .10 * up, ly: 1.02 - .12 * dip + .70 * up, lz: .18 + .10 * dip, lr: -1 * dip - .5 * up, sl: up, gl: .1, cp: .04 + .34 * dip - .16 * up, hp: .06 - .10 * dip + .10 * up, hy: .35 * sin(u * .35) * see, pyw: -.1, cy: 0, py: -.03 - .18 * dip }, k = ease(u / 5); for (const n in q) p[L[n]] += (q[n] - p[L[n]]) * k; return true; }
-  if (c.id === 'perky') { const k = ease(u / 5); beltPull(p, u < 13 ? 0 : 19 + (u - 22) * 1.0, k * (1 - ease((u - 31) / 7))); p[L.py] += (-.02 - p[L.py]) * k * .6; p[L.cy] *= 1 - k; p[L.pyw] += (-.1 - p[L.pyw]) * k; return true; }
-  if (c.id === 'alvir') { const k = ease(u / 6); sums(p, u * 1.25, k); const up = ease((u - 29) / 8), q = { rx: -.22, ry: 1.92, rz: .22, re: .2, rr: 0, gr: .5, hp: .04, ly: 1.04, lz: .22, cp: -.08 }; for (const n in q) p[L[n]] += (q[n] - p[L[n]]) * up; return true; }
+  if (c.id === 'perky') { // chalk on the hands. Two claps, that is the rule
+    const k = ease(u / 6) * (1 - ease((u - 36) / 8)), d = .5 + .5 * cos(clamp((u - 4) / 27) * PI * 6), rub = ease((u - 24) / 3) * (1 - ease((u - 33) / 3)), q = { lx: .035 + .20 * d * (1 - rub), rx: -.035 - .20 * d * (1 - rub), ly: 1.30 + .05 * sin(u * 1.2) * rub, ry: 1.30 - .05 * sin(u * 1.2) * rub, lz: .42, rz: .42, le: .7, re: .7, lr: 1.5, rr: 1.5, gl: 0, gr: 0, cp: .06, hp: .06, hy: 0, cy: 0, pyw: 0, py: -.04 }; for (const n in q) p[L[n]] += (q[n] - p[L[n]]) * k; return true; }
+  if (c.id === 'alvir') { // from inside the jacket: up with it, let them see the pear, and a kiss for the bottle
+    const k = ease(u / 5), up = ease((u - 7) / 8), kiss = ease((u - 26) / 6) * (1 - ease((u - 36) / 5)), q = { rx: -.05 - .20 * up + .20 * kiss, ry: 1.12 + .62 * up - .10 * kiss, rz: .20 + .14 * up - .06 * kiss, re: .7, rr: -.1 * up, gr: .9, lx: .24, ly: 1.02, lz: .02, le: .8, gl: .6, cp: .06 - .14 * up + .06 * kiss, hp: .16 - .32 * up + .16 * kiss, hy: -.14 * up, hr: -.08 * up, cy: 0, pyw: -.05, py: -.02 }; for (const n in q) p[L[n]] += (q[n] - p[L[n]]) * k; return true; }
   if (c.id === 'heki') { // up goes the hand, down goes the switch
     const up = ease((u - 4) / 9), down = ease((u - 26) / 5), out2 = ease((u - 33) / 8), q = { rx: -.32 + .12 * out2, ry: 1.12 + .50 * up - .72 * down + .30 * out2, rz: -.12 - .24 * up + .64 * out2, re: .3, gr: .9 - .6 * out2, lx: .20, ly: 1.10 + .10 * out2, lz: .28 + .10 * out2, gl: .5, cp: -.04 + .30 * down - .12 * out2, cy: -.40 * up * (1 - out2), hy: -.35 * up * (1 - down), hp: .04, pyw: -.15 * (1 - out2), py: -.02 - .12 * down }, k = ease(u / 5), left = c.face < 0; for (const n in q) { const o = left && /^[lr][xyze]$|^g[lr]$/.test(n) ? (n[0] === 'g' ? 'g' + (n[1] === 'l' ? 'r' : 'l') : (n[0] === 'l' ? 'r' : 'l') + n[1]) : n, v = left && /^([lr]x|cy|hy|pyw)$/.test(n) ? -q[n] : q[n]; p[L[o]] += (v - p[L[o]]) * k; } return true; } // always the hand that the audience can see
   if (c.id === 'kud') { fingertip(p, u * 1.25, ease(u / 8)); if (u > 36) { const k = ease((u - 36) / 8); for (const [q, v] of [['rx', -.16], ['ry', 1.10], ['rz', .26], ['lx', .10], ['ly', 1.10], ['lz', .30], ['hy', 0], ['hp', 0]]) p[L[q]] += (v - p[L[q]]) * k; } return true; }
@@ -474,6 +507,10 @@ function attack(p, base, c, t) {
   if (a === 'lasso') { // round and round overhead, then let it fly
     const an = t * .62, swing = pose({ rx: -.14 + .11 * cos(an), ry: 1.98, rz: .10 + .11 * sin(an), re: .3, rr: -.2, gr: .85, lx: .25, ly: 1.12, lz: .30, gl: .85, cp: -.08, hp: -.06, pyw: -.25, cy: -.10 + .10 * cos(an), hy: .25, py: -.08, px: .02 * cos(an) }, base), cast = pose({ rx: -.02, ry: 1.46, rz: .78, rr: .2, gr: .1, rb: .2, lx: .22, ly: 1.16, lz: .26, gl: .9, cp: .28, hp: -.14, cy: .50, pyw: .15, hy: -.55, py: -.16, pz: .16, lfz: .42, rfp: .8, rfy: .16 }, base), pull = pose({ rx: -.10, ry: 1.10, rz: .34, gr: .9, lx: .12, ly: 1.10, lz: .46, gl: .9, cp: .10, cy: 0, pyw: 0, hy: 0, py: -.12 }, base), en = su + ac;
     if (t < su - 5) mix(p, base, swing, ease(t / 4)); else if (t < su) mix(p, swing, cast, snap((t - su + 6) / 5.5)); else if (t < en + 6) p.set(cast); else { const u = t - en - 6, n = rc - 6; mix(p, cast, pull, ease(u / 8)); if (u > n - 12) mix(p, p.slice(), base, ease((u - n + 12) / 12)); else if (u > 6) { const s = sin(u * .5); p[L.lz] += .12 * s; p[L.rz] -= .12 * s; } } return;
+  }
+  if (a === 'band') { // stretch it, aim, let go
+    const hold2 = pose({ lx: .40, ly: 1.36, lz: .34, rx: -.40, ry: 1.36, rz: .34, le: .9, re: .9, gl: .95, gr: .95, cp: -.08, hp: .04, pyw: 0, cy: 0, hy: 0, py: -.06 }, base), cast = pose({ lx: .13, ly: 1.24, lz: .70, rx: -.13, ry: 1.28, rz: .70, gl: .95, gr: .95, cp: .24, hp: -.14, pyw: 0, cy: 0, hy: 0, py: -.16, pz: .14, lfz: .42, rfz: -.30, rfp: .7, rfy: .15 }, base), oops = pose({ lx: .16, ly: 1.12, lz: .30, rx: -.16, ry: 1.12, rz: .30, gl: .95, gr: .95, cp: -.22, hp: -.16, pyw: 0, cy: 0, hy: 0, py: -.04, pz: -.08 }, base);
+    if (t < su - 6) { mix(p, base, hold2, ease(t / 7)); const w = sin(t * .75) * ease((t - 6) / 4); p[L.lx] += .05 * w; p[L.rx] -= .05 * w; } else if (t < su + ac) mix(p, hold2, cast, snap((t - su + 7) / 6)); else { const n = rc - 10; mix(p, cast, oops, ease((t - su - ac - 4) / 7)); if (t > su + ac + 10) mix(p, p.slice(), base, ease((t - su - ac - 10) / n)); } return; // nobody in it. It comes back fast
   }
   const H = HITS[a + '_' + c.id] || HITS[a]; if (!H) return;
   const W = pose(H[0], base), X = pose(H[1], base), F = H[2] ? pose(H[2], base) : X;
