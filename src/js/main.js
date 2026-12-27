@@ -40,7 +40,11 @@ function runAttract(dt) {
   attract.acc += dt; for (let n = 0; attract.acc >= 1 / 60 && n < 5; n++) { attract.acc -= 1 / 60; const ev = []; S.step(sim, attract.ai[0](sim), attract.ai[1](sim), ev); for (const e of ev) stage.event(e, sim); if (sim[G.PH] === PH.INTRO && sim[G.ROUND] > 1 || sim[G.PH] === PH.END && sim[G.PT] < 60) { attract = null; homeT = 3; return; } } attract.acc = Math.min(attract.acc, .05);
 }
 function home() { leaveOnline(); mode = 'menu'; rb = null; tour = null; Snd.setMood('menu'); display(pickd[0], pickd[1]); show('home'); }
-function select(kind) { mode = kind; rb = null; picking = 0; endShown = false; Snd.setMood('menu'); display(...seats()); show('select'); drawSelect(); }
+let foeSeen = false; // the opponent has been offered: from then on the big button starts the fight
+/** whose fighter the faces change: 0 you, 1 the opponent */
+function seat(i) { if (mode === 'online' || mode === 'tour') return; Snd.sfx('tap'); picking = i; foeSeen ||= i === 1; drawSelect(); }
+function dice() { const now = pickd[picking]; choose((now + 1 + (Math.random() * (ROSTER.length - 1) | 0)) % ROSTER.length); }
+function select(kind) { mode = kind; rb = null; picking = 0; foeSeen = false; endShown = false; Snd.setMood('menu'); display(...seats()); show('select'); drawSelect(); }
 /** left seat, right seat: online the host stands on the left */
 function seats() { if (mode === 'online' && ses) { const mine = pickd[0], their = ses.them?.c >= 0 ? ses.them.c : (mine + 3) % ROSTER.length; return ses.host ? [mine, their] : [their, mine]; } return [pickd[0], pickd[1]]; }
 function choose(c) {
@@ -53,17 +57,18 @@ function drawSelect() {
   text($('#n0'), online ? (mineLeft ? 'You' : their?.nick || 'Friend') : mode === 'local' ? 'Left keys' : 'You'); text($('#n1'), online ? (mineLeft ? their?.nick || 'Friend' : 'You') : mode === 'tour' ? 'First opponent' : mode === 'local' ? 'Right keys' : 'Opponent');
   text($('#t0'), L.name); text($('#d0'), L.tag); text($('#t1'), mode === 'tour' ? 'A surprise' : theirShown ? Q.name : 'Choosing…'); text($('#d1'), mode === 'tour' ? 'Four friends, then Damir and an empty bottle.' : theirShown ? Q.tag : ''); $('#t0').style.color = L.color; $('#t1').style.color = Q.color;
   $('#m0').replaceChildren(...[['Trick', L.names.s], ['+ hold', L.names.fs], ['Mega', L.names.m]].map(([k, v]) => { const li = document.createElement('li'), t = document.createElement('b'); t.textContent = k; li.append(t, v); return li; }));
-  [...$('#faces').children].forEach((e, i) => { e.classList.toggle('a', i === my); e.classList.toggle('b', i === opp && theirShown && mode !== 'tour'); e.setAttribute('aria-pressed', i === my); });
+  const two = !online && mode !== 'tour', chosen = two && picking ? opp : my; $('#select').classList.toggle('two', two); $('#seats').hidden = !two; $$('#seats button').forEach((e, i) => { text(e, (mode === 'local' ? ['Left: ', 'Right: '] : ['You: ', 'Against: '])[i] + ROSTER[pickd[i]].name); e.setAttribute('aria-pressed', i === picking); });
+  $('#b-dice').hidden = !two; $('#faces').classList.toggle('dice', two); $$('#faces button:not(#b-dice)').forEach((e, i) => { e.classList.toggle('a', i === my); e.classList.toggle('b', i === opp && theirShown && mode !== 'tour'); e.setAttribute('aria-pressed', i === chosen); });
   const mp = $('#maps'); mp.hidden = mode === 'tour'; $$('#maps button').forEach((e, i) => { e.setAttribute('aria-pressed', i === place()); e.disabled = online && (!ses.host || ses.ready > ses.match); });
   { const e = $('#b-snack'), on = online && !ses.host ? (ses.them?.map || 0) < 5 : snacks; e.hidden = mode === 'tour'; e.disabled = online && (!ses.host || ses.ready > ses.match); e.setAttribute('aria-pressed', on); text(e, on ? 'Snacks on' : 'Snacks off'); }
   $('#b-see').hidden = online; const lv = $('#levels'); lv.hidden = online || mode === 'local'; [...lv.children].forEach((e) => { e.setAttribute('aria-pressed', e.dataset.l === level); e.hidden = mode === 'tour' && e.dataset.l === 'dummy'; });
-  const r = $('#b-ready'); if (online) { const locked = ses.ready > ses.match; text(r, locked ? 'Waiting…' : their && their.r > ses.match ? 'Ready! (they are)' : 'Ready!'); } else text(r, mode !== 'tour' && picking === 0 ? 'Next' : 'Fight!');
+  const r = $('#b-ready'); if (online) { const locked = ses.ready > ses.match; text(r, locked ? 'Waiting…' : their && their.r > ses.match ? 'Ready! (they are)' : 'Ready!'); } else text(r, two && !foeSeen ? (mode === 'local' ? 'Next player' : 'Pick opponent') : 'Fight!');
   if (!online && mode !== 'tour') { text($('#n0'), (picking === 0 ? '▶ ' : '') + $('#n0').textContent); text($('#n1'), (picking === 1 ? '▶ ' : '') + $('#n1').textContent); }
 }
 function ready() {
   Snd.sfx('pick'); if (mode === 'online') { if (ses.ready <= ses.match) { ses.choose(pickd[0]); ses.lock(); } if (screen === 'select') drawSelect(); return; } // ready is final: the other phone may already have started
   if (mode === 'tour') { if (level === 'dummy') level = 'medium'; const rest = ROSTER.map((_, i) => i).filter((i) => i !== pickd[0] && i !== BOSS); for (let i = rest.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [rest[i], rest[j]] = [rest[j], rest[i]]; } tour = { list: [...rest.slice(0, 4), BOSS], at: 0, maps: [0, 1, 2, 3, 2].map((m) => (m + map) % MAPS.length) }; return fightTour(); }
-  if (picking === 0) { picking = 1; drawSelect(); return; } solo(pickd[0], pickd[1], mode === 'local' ? null : level);
+  if (!foeSeen) return seat(1); solo(pickd[0], pickd[1], mode === 'local' ? null : level);
 }
 /** the last one on the tour: Damir, who has not waited with the bottle */
 const BOSS = ROSTER.findIndex((c) => c.id === 'baron'), boss = () => mode !== 'online' && !!tour && tour.at === 4;
@@ -88,7 +93,7 @@ function showFighter(c) { seen = (c + ROSTER.length) % ROSTER.length; demo = nul
 /** the fighter alone in the middle; first a little of the winner's pose */
 function poseShow(proud) { const foe = seen === 0 ? 1 : 0; display(seen, foe); sim[pOff(0)] = 0; sim[pOff(1)] = S.WALL; if (proud) sim[pOff(0) + P.ST] = ST.WIN; $('#show').classList.remove('playing'); $$('#s-moves button').forEach((b) => b.setAttribute('aria-pressed', false)); stage.fx.clear(); turn.cut = true; }
 function drawShow() {
-  const r = ROSTER[seen]; text($('#s-name'), r.name); $('#s-name').style.color = r.color; text($('#s-tag'), r.tag); text($('#b-pick'), 'Play ' + r.name);
+  const r = ROSTER[seen]; text($('#s-name'), r.name); $('#s-name').style.color = r.color; text($('#s-tag'), r.tag); text($('#b-pick'), (forFoe() ? 'Against ' : 'Play ') + r.name);
   $('#s-stats').replaceChildren(...Object.entries(r.stats).flatMap(([k, v]) => { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.setAttribute('aria-label', `${v} of 5`); for (let i = 0; i < 5; i++) { const e = document.createElement('i'); if (i < v) e.className = 'f'; b.append(e); } return [a, b]; }));
   $('#s-moves').replaceChildren(...[['s', 'Trick', 's'], ['fs', 'Trick, held forward', 's'], ['m', 'Mega', 'm']].map(([k, how, col]) => { const b = document.createElement('button'), a = document.createElement('small'), n = document.createElement('b'), d = document.createElement('span'); b.className = col; b.dataset.m = k; a.textContent = how; n.textContent = r.names[k]; d.textContent = r.about[k]; b.append(a, n, d); b.onclick = () => playMove(k); return b; }));
   { const q = store.get('rec', {})[r.id]; text($('#s-rec'), q ? `Your record: ${q[0]} won, ${q[1]} lost` : ''); }
@@ -106,8 +111,9 @@ function runDemo() {
   s[G.CLOCK] = S.ROUND_FRAMES; for (let i = 0; i < 2; i++) s[pOff(i) + P.HP] = ROSTER[s[G.C0 + i]].hp;
   const calm = d.t > d.keys.at(-1)[0] + 20 && !s[S.jOff(0)] && [0, 1].every((i) => s[pOff(i) + P.ST] === ST.IDLE); d.end = calm ? d.end + 1 : 0; if (d.end > 34 || d.t > 900) { demo = null; poseShow(false); }
 }
-function closeShow() { demo = null; stage.fx.clear(); if (showFrom === 'select') { shownPair = ''; select(mode); } else home(); }
-function pickShown() { Snd.sfx('pick'); demo = null; pickd[0] = seen; store.set('me', seen); if (pickd[1] === seen) pickd[1] = (seen + 3) % ROSTER.length; select(showFrom === 'select' ? mode : 'quick'); if (mode !== 'tour') { picking = 1; drawSelect(); } }
+function closeShow() { demo = null; stage.fx.clear(); if (showFrom === 'select') { const at = picking; shownPair = ''; select(mode); if (at) seat(1); } else home(); }
+const forFoe = () => showFrom === 'select' && picking === 1 && mode !== 'tour';
+function pickShown() { Snd.sfx('pick'); demo = null; if (forFoe()) { pickd[1] = seen; select(mode); return seat(1); } pickd[0] = seen; store.set('me', seen); if (pickd[1] === seen) pickd[1] = (seen + 3) % ROSTER.length; select(showFrom === 'select' ? mode : 'quick'); if (mode !== 'tour') seat(1); }
 
 // ---------- online ----------
 const net = (t) => text($('#net'), t);
@@ -181,11 +187,11 @@ function result(s) {
 let final = null, keptFrames = null, shot = null;
 /** the picture for the group chat */
 async function makePoster() {
-  if (!final) return; Snd.sfx('pick'); const champ = tour && tour.at >= 5, address = /^https:/.test(location.protocol) && !globalThis.claude ? location.host + location.pathname.replace(/index\.html$/, '') : '', cv = champ ? groupPhoto(stage, final.s, pickd[0], { address, won: true }) : poster(stage, final.s, { where: ['The park, Samobor', 'Vanda, Samobor', 'Trg kralja Tomislava, Samobor'][place()], names: final.names, score: final.score, address }); $('#poster img').classList.toggle('wide', !!champ); $('#poster img').alt = champ ? 'Group photo with the champion' : 'Poster of the winner'; cutNext = true;
+  if (!final) return; Snd.sfx('pick'); const champ = tour && tour.at >= 5, address = /^https:/.test(location.protocol) && !globalThis.claude ? location.host + location.pathname.replace(/index\.html$/, '') : '', cv = champ ? groupPhoto(stage, final.s, pickd[0], { address, won: true }) : poster(stage, final.s, { where: ['The park, Samobor', 'Vanda, Samobor', 'Trg kralja Tomislava, Samobor', 'Zlatna kapljica, Samobor'][place()], names: final.names, score: final.score, address }); $('#poster img').classList.toggle('wide', !!champ); $('#poster img').alt = champ ? 'Group photo with the champion' : 'Poster of the winner'; cutNext = true;
   await showPicture(cv, 'over');
 }
 /** everybody on one picture, from the page of the fighters, with the one you look at in the middle */
-async function gangPhoto() { Snd.sfx('pick'); demo = null; const cv = groupPhoto(stage, sim, seen, { address: /^https:/.test(location.protocol) && !globalThis.claude ? location.host + location.pathname.replace(/index\.html$/, '') : '' }); $('#poster img').classList.add('wide'); $('#poster img').alt = 'Group photo of all ten friends'; await showPicture(cv, 'show'); }
+async function gangPhoto() { Snd.sfx('pick'); demo = null; const cv = groupPhoto(stage, sim, seen, { address: /^https:/.test(location.protocol) && !globalThis.claude ? location.host + location.pathname.replace(/index\.html$/, '') : '' }); $('#poster img').classList.add('wide'); $('#poster img').alt = 'Group photo of all the friends'; await showPicture(cv, 'show'); }
 let pictureFrom = 'over';
 async function showPicture(cv, from) {
   pictureFrom = from; if (shot) URL.revokeObjectURL(shot.url); const file = await asFile(cv, 'just-fighter.jpg'); shot = { file, url: URL.createObjectURL(file) }; $('#poster img').src = shot.url; let can = false; try { can = !!navigator.canShare?.({ files: [file] }); } catch { /* old browser */ } $('#b-send').hidden = !can; show('poster');
@@ -236,6 +242,7 @@ async function boot() {
   for (const [k, t] of [['dummy', 'Practice'], ['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']]) { const b = document.createElement('button'); b.textContent = t; b.dataset.l = k; b.onclick = () => { level = k; store.set('level', k); Snd.sfx('tap'); drawSelect(); }; $('#levels').append(b); }
   const on = (id, f) => ($(id).onclick = f), snd = () => { text($('#b-sound'), Snd.isOn() ? 'Sound on' : 'Sound off'); $('#b-sound').setAttribute('aria-pressed', Snd.isOn()); };
   on('#b-online', () => { Snd.sfx('tap'); online(); }); on('#b-tour', () => { Snd.sfx('tap'); select('tour'); }); on('#b-quick', () => { Snd.sfx('tap'); select('quick'); }); on('#b-local', () => select('local')); on('#b-show', () => { openShow(pickd[0], 'home'); }); on('#b-see', () => openShow(picking === 1 && mode !== 'tour' ? pickd[1] : pickd[0], 'select')); on('#b-pick', pickShown); on('#b-skip', () => { Snd.sfx('tap'); lessons?.skip(); }); on('#b-shout', () => { Snd.sfx('tap'); openShouts($('#shouts').hidden); }); $('#shouts').replaceChildren(...SHOUTS.map((t, k) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { openShouts(false); if (!ses || performance.now() - shoutAt < 1200) return; shoutAt = performance.now(); ses.shout(k); shouted(ses.me, k); }; return b; })); on('#b-snack', () => { Snd.sfx('tap'); snacks = !snacks; store.set('snacks', snacks); if (mode === 'online' && ses) ses.place(map + (snacks ? 0 : 5)); drawSelect(); }); on('#b-how', () => { howFrom = 'home'; show('how'); }); on('#b-moves', () => { howFrom = 'pause'; show('how'); });
+  { const d = document.createElement('button'); d.id = 'b-dice'; d.textContent = '?'; d.setAttribute('aria-label', 'Random fighter'); d.onclick = dice; $('#faces').append(d); $$('#seats button').forEach((e, i) => { e.onclick = () => seat(i); }); $$('#select .who').forEach((e, i) => { e.onclick = () => seat(i); }); }
   on('#b-sound', () => { Snd.mute(Snd.isOn()); store.set('sound', Snd.isOn()); snd(); }); on('#b-host', () => { nick(); hostGame(); }); on('#b-join', () => { nick(); join($('#code').value); }); on('#b-share', share); on('#b-ready', ready); on('#b-pause', () => pause(true)); on('#b-resume', () => pause(false)); on('#b-quit', home); on('#b-again', again); on('#b-change', change); on('#b-leave', home); on('#b-poster', makePoster); on('#b-send', sendPoster); on('#b-save', savePoster); $('#poster .back').onclick = () => { Snd.sfx('tap'); show(pictureFrom); if (pictureFrom === 'show') poseShow(false); }; on('#b-gang', gangPhoto); $('#replay').onpointerdown = () => { stage.fx.clear(); cutNext = true; show('over'); }; $('#code').onkeydown = (e) => { if (e.key === 'Enter') $('#b-join').click(); };
   $('#nick').onchange = () => store.set('nick', cleanNick($('#nick').value));
   $('#how .back').onclick = () => show(howFrom); $('#online .back').onclick = home; $('#invite .back').onclick = () => { leaveOnline(); online(); }; $('#select .back').onclick = () => { if (picking === 1 && mode !== 'online') { picking = 0; drawSelect(); } else home(); };
